@@ -1,0 +1,3885 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="day">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zomin Dehqon Bozori — O'zbekistonning Yurak Bozori</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ROOT VARIABLES & RESET
+   ============================================================ */
+:root {
+  --gold: #d4a843;
+  --gold-light: #f5cc6a;
+  --gold-dark: #a07820;
+  --emerald: #2d7a4f;
+  --emerald-light: #3da066;
+  --rust: #c0462b;
+  --cream: #fdf6e3;
+  --deep: #0d1117;
+  --deep2: #161b22;
+  --glass: rgba(255,255,255,0.08);
+  --glass-border: rgba(255,255,255,0.15);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255,255,255,0.7);
+  --text-muted: rgba(255,255,255,0.4);
+  --bg-primary: #0a0f1a;
+  --bg-secondary: #0f1624;
+  --bg-card: rgba(255,255,255,0.05);
+  --shadow-gold: 0 0 40px rgba(212,168,67,0.3);
+  --shadow-glow: 0 20px 60px rgba(0,0,0,0.5);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --font-display: 'Cinzel Decorative', serif;
+  --font-serif: 'Playfair Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --particle-color: rgba(212,168,67,0.6);
+}
+
+[data-theme="day"] {
+  --text-primary: #1a0f00;
+  --text-secondary: rgba(26,15,0,0.7);
+  --text-muted: rgba(26,15,0,0.4);
+  --bg-primary: #fffbf0;
+  --bg-secondary: #fdf3d7;
+  --bg-card: rgba(212,168,67,0.08);
+  --glass: rgba(255,255,255,0.6);
+  --glass-border: rgba(212,168,67,0.3);
+  --deep: #f5e6c8;
+  --deep2: #ffe9b0;
+  --particle-color: rgba(160,120,32,0.4);
+  --shadow-gold: 0 0 40px rgba(212,168,67,0.2);
+}
+
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  cursor: none;
+  transition: background 0.5s ease, color 0.5s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (pointer: coarse) {
+  body { cursor: auto; }
+  button { cursor: pointer; }
+}
+body.loading { overflow: hidden; }
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; }
+button { cursor: none; border: none; background: none; font-family: var(--font-body); }
+@media (pointer: coarse) { button { cursor: pointer; } }
+
+/* ============================================================
+   CUSTOM CURSOR — Desktop only
+   ============================================================ */
+#cursor-dot {
+  width: 8px; height: 8px;
+  background: var(--gold);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s ease, width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: difference;
+}
+#cursor-ring {
+  width: 40px; height: 40px;
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 99998;
+  transform: translate(-50%,-50%);
+  transition: all 0.15s ease;
+  opacity: 0.6;
+}
+body.cursor-hover #cursor-ring { width: 60px; height: 60px; border-color: var(--gold-light); opacity: 1; }
+body.cursor-hover #cursor-dot { width: 12px; height: 12px; }
+@media (pointer: coarse) { #cursor-dot, #cursor-ring { display: none; } }
+
+/* ============================================================
+   LOADING SCREEN
+   ============================================================ */
+#loading-screen {
+  position: fixed; inset: 0;
+  background: #050810;
+  z-index: 100000;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loading-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.loading-logo {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 5vw, 3rem);
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: loadLogoIn 1s 0.3s forwards;
+  letter-spacing: 0.05em;
+  filter: drop-shadow(0 0 20px rgba(212,168,67,0.5));
+}
+.loading-sub {
+  font-family: var(--font-body);
+  color: rgba(212,168,67,0.6);
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 3rem;
+  opacity: 0;
+  animation: loadLogoIn 1s 0.6s forwards;
+}
+.loading-bar-wrap {
+  width: min(400px, 80vw);
+  height: 2px;
+  background: rgba(212,168,67,0.15);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.loading-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.05s linear;
+  box-shadow: 0 0 15px rgba(212,168,67,0.8);
+}
+.loading-pct {
+  font-family: var(--font-display);
+  color: var(--gold);
+  font-size: 1.2rem;
+  opacity: 0;
+  animation: loadLogoIn 0.5s 1s forwards;
+}
+.loading-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  opacity: 0.3;
+}
+@keyframes loadLogoIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   PARTICLE CANVAS (Background)
+   ============================================================ */
+#particle-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.6;
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 1.2rem 4vw;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  border-bottom: 1px solid var(--glass-border);
+  transition: var(--transition);
+}
+nav.scrolled {
+  padding: 0.8rem 4vw;
+  background: rgba(10,15,26,0.92);
+  border-bottom-color: rgba(212,168,67,0.2);
+}
+[data-theme="day"] nav.scrolled { background: rgba(255,251,240,0.95); }
+
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  filter: drop-shadow(0 0 8px rgba(212,168,67,0.4));
+  z-index: 1001;
+}
+.nav-links {
+  display: flex; align-items: center; gap: 2.5rem;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  position: relative;
+  transition: color 0.3s;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom: -4px; left: 0;
+  width: 0; height: 1px;
+  background: var(--gold);
+  transition: width 0.3s ease;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { width: 100%; }
+
+.nav-controls {
+  display: flex; align-items: center; gap: 1rem;
+}
+.theme-toggle, .sound-btn {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gold);
+  font-size: 1.1rem;
+  cursor: none;
+  transition: var(--transition);
+  backdrop-filter: blur(10px);
+  touch-action: manipulation;
+}
+@media (pointer: coarse) { .theme-toggle, .sound-btn { cursor: pointer; } }
+.theme-toggle:hover, .sound-btn:hover {
+  background: rgba(212,168,67,0.2);
+  border-color: var(--gold);
+  box-shadow: var(--shadow-gold);
+  transform: scale(1.1);
+}
+
+/* Hamburger Menu */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1002;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 6px;
+  touch-action: manipulation;
+}
+.hamburger span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: var(--gold);
+  border-radius: 2px;
+  transition: all 0.3s ease;
+  transform-origin: center;
+}
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* Mobile Nav Overlay */
+.mobile-nav-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 999;
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.mobile-nav-overlay.open { opacity: 1; }
+
+@media (max-width: 768px) {
+  .hamburger { display: flex; }
+  .mobile-nav-overlay { display: block; }
+  .nav-links {
+    position: fixed;
+    top: 0; right: -100%;
+    width: min(280px, 80vw);
+    height: 100vh;
+    background: var(--bg-secondary);
+    border-left: 1px solid var(--glass-border);
+    flex-direction: column;
+    gap: 0;
+    padding: 80px 0 40px;
+    z-index: 1001;
+    transition: right 0.35s cubic-bezier(0.25,0.46,0.45,0.94);
+    overflow-y: auto;
+  }
+  .nav-links.open { right: 0; }
+  .nav-links li { width: 100%; border-bottom: 1px solid var(--glass-border); }
+  .nav-links a {
+    display: block;
+    padding: 1rem 2rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+  }
+  .nav-links a::after { display: none; }
+  .sound-btn { display: none; }
+}
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+#hero {
+  min-height: 100vh;
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  overflow: hidden;
+  padding: 120px 5vw 60px;
+}
+
+.hero-bg-canvas {
+  position: absolute; inset: 0;
+  z-index: 1;
+}
+
+.hero-content {
+  position: relative; z-index: 10;
+  text-align: center;
+  max-width: 1100px;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  padding: 0.5rem 1.4rem;
+  background: var(--glass);
+  border: 1px solid rgba(212,168,67,0.4);
+  border-radius: 100px;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 2rem;
+  backdrop-filter: blur(10px);
+  animation: fadeSlideUp 0.8s 0.2s both;
+}
+.hero-badge-dot {
+  width: 6px; height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 8vw, 7rem);
+  line-height: 1.05;
+  margin-bottom: 1.5rem;
+  animation: fadeSlideUp 0.8s 0.4s both;
+  letter-spacing: -0.01em;
+}
+.hero-title .line1 {
+  display: block;
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 40%, var(--gold-dark) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 30px rgba(212,168,67,0.4));
+}
+.hero-title .line2 {
+  display: block;
+  color: var(--text-primary);
+  font-size: 0.55em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  margin-top: 0.5rem;
+  opacity: 0.85;
+}
+
+.hero-desc {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin: 0 auto 3rem;
+  line-height: 1.7;
+  animation: fadeSlideUp 0.8s 0.6s both;
+}
+
+.hero-cta {
+  display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap;
+  animation: fadeSlideUp 0.8s 0.8s both;
+}
+.btn-primary {
+  padding: 0.9rem 2.5rem;
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
+  color: #0a0f1a;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 100px;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(212,168,67,0.4);
+}
+.btn-primary::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(212,168,67,0.5); }
+.btn-primary:hover::before { opacity: 1; }
+.btn-primary span { position: relative; z-index: 1; }
+
+.btn-secondary {
+  padding: 0.9rem 2.5rem;
+  background: var(--glass);
+  border: 1.5px solid var(--glass-border);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 100px;
+  backdrop-filter: blur(10px);
+  transition: var(--transition);
+}
+.btn-secondary:hover {
+  background: rgba(212,168,67,0.15);
+  border-color: var(--gold);
+  color: var(--gold);
+  transform: translateY(-3px);
+}
+
+.hero-stats {
+  display: flex; gap: 4rem; justify-content: center;
+  margin-top: 5rem;
+  animation: fadeSlideUp 0.8s 1s both;
+  flex-wrap: wrap;
+}
+.hero-stat {
+  text-align: center;
+}
+.hero-stat-number {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  color: var(--gold);
+  line-height: 1;
+  filter: drop-shadow(0 0 10px rgba(212,168,67,0.4));
+}
+.hero-stat-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 0.4rem;
+}
+
+.hero-scroll-indicator {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.8rem;
+  z-index: 10;
+  animation: fadeSlideUp 0.8s 1.2s both;
+}
+.scroll-text {
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.scroll-line {
+  width: 1px; height: 50px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollPulse 2s infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 1; height: 50px; }
+  50% { opacity: 0.4; height: 30px; }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   SECTION BASE
+   ============================================================ */
+section {
+  position: relative;
+  z-index: 2;
+  padding: 100px 5vw;
+}
+.section-header {
+  text-align: center;
+  margin-bottom: 5rem;
+}
+.section-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+  position: relative;
+}
+.section-badge::before, .section-badge::after {
+  content: '—';
+  margin: 0 0.8rem;
+  opacity: 0.5;
+}
+.section-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.2;
+  margin-bottom: 1.2rem;
+}
+.section-title .accent {
+  color: var(--gold);
+  font-style: italic;
+}
+.section-subtitle {
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* Reveal animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-50px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+.reveal-right {
+  opacity: 0;
+  transform: translateX(50px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+/* ============================================================
+   MARKET STALLS — 3D Section
+   ============================================================ */
+#market-stalls {
+  background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+  overflow: hidden;
+}
+
+.stalls-canvas-wrap {
+  width: 100%;
+  height: 500px;
+  position: relative;
+  margin-bottom: 4rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+}
+#stalls-canvas {
+  width: 100%; height: 100%;
+  display: block;
+}
+
+.stalls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.stall-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 2.5rem 2rem;
+  overflow: hidden;
+  transition: var(--transition);
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  cursor: none;
+}
+.stall-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 60%, rgba(212,168,67,0.08));
+  border-radius: var(--radius);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.stall-card:hover { transform: translateY(-8px) rotateX(3deg); box-shadow: var(--shadow-glow), 0 0 30px rgba(212,168,67,0.15); }
+.stall-card:hover::before { opacity: 1; }
+
+.stall-card-glow {
+  position: absolute;
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  filter: blur(40px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.stall-card:hover .stall-card-glow { opacity: 0.3; }
+
+.stall-icon {
+  width: 70px; height: 70px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+.stall-icon::after {
+  content: '';
+  position: absolute; inset: -3px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, var(--gold-light), transparent) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.stall-card:hover .stall-icon::after { opacity: 1; }
+
+.stall-name {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  margin-bottom: 0.6rem;
+  color: var(--text-primary);
+}
+.stall-desc {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+.stall-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--glass-border);
+}
+.stall-rating {
+  display: flex; align-items: center; gap: 0.4rem;
+  color: var(--gold);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.stall-vendors {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+/* ============================================================
+   PRODUCT GALLERY
+   ============================================================ */
+#product-gallery {
+  background: var(--bg-secondary);
+}
+
+.product-filters {
+  display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center;
+  margin-bottom: 3rem;
+}
+.filter-btn {
+  padding: 0.6rem 1.5rem;
+  border-radius: 100px;
+  border: 1.5px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  transition: var(--transition);
+  backdrop-filter: blur(10px);
+  cursor: none;
+}
+.filter-btn.active, .filter-btn:hover {
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+  border-color: var(--gold);
+  color: #0a0f1a;
+  box-shadow: 0 5px 20px rgba(212,168,67,0.3);
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.product-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: var(--transition);
+  position: relative;
+  cursor: none;
+}
+.product-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-glow); }
+
+.product-img-wrap {
+  height: 200px;
+  position: relative;
+  overflow: hidden;
+}
+.product-img-bg {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 5rem;
+  transition: transform 0.5s ease;
+}
+.product-card:hover .product-img-bg { transform: scale(1.1); }
+
+.product-badge {
+  position: absolute;
+  top: 0.8rem; left: 0.8rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 100px;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.badge-fresh { background: rgba(45,122,79,0.9); color: #fff; }
+.badge-organic { background: rgba(212,168,67,0.9); color: #0a0f1a; }
+.badge-hot { background: rgba(192,70,43,0.9); color: #fff; }
+.badge-local { background: rgba(70,130,180,0.9); color: #fff; }
+
+.product-info {
+  padding: 1.5rem;
+}
+.product-name {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  margin-bottom: 0.3rem;
+}
+.product-origin {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+}
+.product-footer {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.product-price {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--gold);
+}
+.product-price span {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.add-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+  color: #0a0f1a;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  transition: var(--transition);
+  box-shadow: 0 4px 15px rgba(212,168,67,0.3);
+  cursor: none;
+}
+.add-btn:hover { transform: scale(1.15) rotate(90deg); box-shadow: 0 8px 25px rgba(212,168,67,0.5); }
+
+/* ============================================================
+   INTERACTIVE MAP
+   ============================================================ */
+#market-map {
+  background: var(--bg-primary);
+}
+.map-container {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 2rem;
+  align-items: start;
+}
+.map-canvas-wrap {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glow);
+}
+#map-canvas {
+  width: 100%;
+  height: 500px;
+  display: block;
+  background: #0d1520;
+  cursor: none;
+}
+.map-legend {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  background: var(--glass);
+  backdrop-filter: blur(15px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.3rem;
+}
+.legend-item {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+.legend-item:last-child { margin-bottom: 0; }
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.map-sidebar {
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.map-info-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem;
+  transition: var(--transition);
+  cursor: none;
+}
+.map-info-card:hover {
+  border-color: var(--gold);
+  background: rgba(212,168,67,0.06);
+  transform: translateX(-5px);
+}
+.map-info-card h4 {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+}
+.map-info-card p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.map-info-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.8rem;
+}
+
+/* ============================================================
+   VENDOR CARDS
+   ============================================================ */
+#vendors {
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+.vendors-scroll-track {
+  display: flex;
+  gap: 1.5rem;
+  width: max-content;
+  animation: vendorScroll 30s linear infinite;
+  margin-bottom: 1.5rem;
+}
+.vendors-scroll-track:hover { animation-play-state: paused; }
+.vendors-scroll-row2 {
+  animation-direction: reverse;
+  animation-duration: 35s;
+}
+@keyframes vendorScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.vendor-card {
+  flex-shrink: 0;
+  width: 280px;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  transition: var(--transition);
+  cursor: none;
+  position: relative;
+  overflow: hidden;
+}
+.vendor-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.vendor-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-glow); border-color: rgba(212,168,67,0.3); }
+.vendor-card:hover::after { transform: scaleX(1); }
+
+.vendor-avatar {
+  width: 65px; height: 65px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  margin-bottom: 1.2rem;
+  position: relative;
+}
+.vendor-avatar::before {
+  content: '';
+  position: absolute; inset: -2px;
+  border-radius: 50%;
+  background: conic-gradient(var(--gold), var(--gold-dark), var(--gold-light), var(--gold));
+  animation: rotateBorder 4s linear infinite;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.vendor-card:hover .vendor-avatar::before { opacity: 1; }
+.vendor-avatar-inner {
+  position: relative; z-index: 1;
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+}
+
+@keyframes rotateBorder {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.vendor-name {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  margin-bottom: 0.2rem;
+}
+.vendor-specialty {
+  font-size: 0.75rem;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+.vendor-desc {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 1.2rem;
+}
+.vendor-tags {
+  display: flex; flex-wrap: wrap; gap: 0.4rem;
+}
+.vendor-tag {
+  padding: 0.25rem 0.6rem;
+  background: rgba(212,168,67,0.1);
+  border: 1px solid rgba(212,168,67,0.2);
+  border-radius: 100px;
+  font-size: 0.65rem;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+}
+
+/* ============================================================
+   PRICE LIST
+   ============================================================ */
+#prices {
+  background: var(--bg-primary);
+}
+.price-tabs {
+  display: flex; gap: 0.5rem; flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+.price-tab {
+  padding: 0.6rem 1.4rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  transition: var(--transition);
+  cursor: none;
+}
+.price-tab.active, .price-tab:hover {
+  background: rgba(212,168,67,0.15);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.price-table-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.price-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.price-table thead tr {
+  background: linear-gradient(135deg, rgba(212,168,67,0.15), rgba(212,168,67,0.05));
+  border-bottom: 1px solid rgba(212,168,67,0.2);
+}
+.price-table th {
+  padding: 1.2rem 1.5rem;
+  text-align: left;
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+}
+.price-table td {
+  padding: 1.1rem 1.5rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.2s;
+}
+.price-table tr:hover td {
+  background: rgba(212,168,67,0.04);
+  color: var(--text-primary);
+}
+.price-table tr:last-child td { border-bottom: none; }
+.price-product-cell {
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.price-emoji { font-size: 1.3rem; }
+.price-product-name { font-weight: 500; color: var(--text-primary); font-size: 0.9rem; }
+.price-product-sub { font-size: 0.72rem; color: var(--text-muted); }
+.price-value { font-family: var(--font-display); font-size: 1rem; color: var(--gold); }
+.price-trend { font-size: 0.75rem; }
+.price-trend.up { color: #4caf50; }
+.price-trend.down { color: #f44336; }
+.price-trend.stable { color: var(--text-muted); }
+.price-quality {
+  display: inline-flex; gap: 1px;
+}
+.quality-star { color: var(--gold); font-size: 0.7rem; }
+.quality-star.empty { color: var(--text-muted); }
+
+/* ============================================================
+   STATISTICS
+   ============================================================ */
+#statistics {
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+#stats-canvas {
+  position: absolute;
+  inset: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none; opacity: 0.5;
+}
+.stats-content { position: relative; z-index: 1; }
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2rem;
+}
+.stat-card {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(15px);
+  transition: var(--transition);
+  cursor: none;
+}
+.stat-card:hover {
+  border-color: rgba(212,168,67,0.4);
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-gold);
+}
+.stat-icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  display: block;
+}
+.stat-number {
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  filter: drop-shadow(0 0 12px rgba(212,168,67,0.4));
+}
+.stat-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.stat-sub {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 0.4rem;
+}
+
+/* ============================================================
+   REVIEWS SLIDER
+   ============================================================ */
+#reviews {
+  background: var(--bg-primary);
+  overflow: hidden;
+}
+.reviews-slider {
+  position: relative;
+}
+.reviews-track {
+  display: flex;
+  gap: 1.5rem;
+  transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.review-card {
+  flex-shrink: 0;
+  width: calc(33.333% - 1rem);
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  transition: var(--transition);
+}
+.review-card:hover {
+  border-color: rgba(212,168,67,0.3);
+  box-shadow: var(--shadow-glow);
+}
+.review-quote {
+  font-size: 3rem;
+  color: var(--gold);
+  line-height: 0.5;
+  margin-bottom: 1.2rem;
+  font-family: Georgia, serif;
+  opacity: 0.4;
+}
+.review-text {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+  font-family: var(--font-serif);
+}
+.review-author {
+  display: flex; align-items: center; gap: 1rem;
+}
+.review-avatar {
+  width: 45px; height: 45px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  background: rgba(212,168,67,0.15);
+  border: 1px solid rgba(212,168,67,0.3);
+  flex-shrink: 0;
+}
+.review-author-info h5 {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.review-author-info span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.review-stars {
+  display: flex; gap: 2px;
+  margin-top: 0.3rem;
+}
+.review-stars span { color: var(--gold); font-size: 0.75rem; }
+
+.slider-controls {
+  display: flex; gap: 1rem; justify-content: center;
+  margin-top: 2.5rem;
+}
+.slider-btn {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
+  cursor: none;
+}
+.slider-btn:hover {
+  background: rgba(212,168,67,0.2);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.slider-dots {
+  display: flex; gap: 0.5rem; align-items: center;
+}
+.slider-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: var(--transition);
+  cursor: none;
+}
+.slider-dot.active {
+  width: 24px;
+  border-radius: 3px;
+  background: var(--gold);
+}
+
+/* ============================================================
+   VIDEO SECTION
+   ============================================================ */
+#video-section {
+  background: var(--bg-secondary);
+  text-align: center;
+}
+.video-wrap {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glow), 0 0 80px rgba(212,168,67,0.1);
+  cursor: none;
+}
+#video-canvas {
+  width: 100%;
+  height: 500px;
+  display: block;
+}
+.video-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.4);
+  transition: background 0.3s;
+}
+.video-wrap:hover .video-overlay { background: rgba(0,0,0,0.2); }
+.play-btn {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  color: #0a0f1a;
+  transition: var(--transition);
+  box-shadow: 0 0 40px rgba(212,168,67,0.5);
+  cursor: none;
+  border: none;
+}
+.play-btn:hover { transform: scale(1.1); box-shadow: 0 0 60px rgba(212,168,67,0.8); }
+.video-info {
+  position: absolute;
+  bottom: 1.5rem; left: 1.5rem;
+  background: var(--glass);
+  backdrop-filter: blur(15px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 1.2rem;
+  text-align: left;
+}
+.video-info h4 { font-size: 0.85rem; margin-bottom: 0.2rem; }
+.video-info span { font-size: 0.7rem; color: var(--text-muted); }
+
+/* ============================================================
+   AI ASSISTANT
+   ============================================================ */
+#ai-assistant {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1rem;
+}
+.ai-btn {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--emerald), var(--emerald-light));
+  border: 2px solid rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  cursor: none;
+  transition: var(--transition);
+  box-shadow: 0 8px 30px rgba(45,122,79,0.5);
+  position: relative;
+  overflow: hidden;
+}
+.ai-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: conic-gradient(transparent 0deg, rgba(255,255,255,0.3) 90deg, transparent 180deg);
+  border-radius: 50%;
+  animation: aiSpin 3s linear infinite;
+}
+.ai-btn:hover { transform: scale(1.1); box-shadow: 0 12px 40px rgba(45,122,79,0.7); }
+@keyframes aiSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.ai-pulse-ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid rgba(45,122,79,0.5);
+  animation: aiPulse 2s ease-out infinite;
+}
+@keyframes aiPulse {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.ai-chat {
+  width: 320px;
+  max-width: calc(100vw - 2rem);
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-glow);
+  display: none;
+  flex-direction: column;
+}
+.ai-chat.open { display: flex; animation: chatOpen 0.3s ease; }
+@keyframes chatOpen {
+  from { opacity: 0; transform: scale(0.9) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.ai-chat-header {
+  padding: 1rem 1.2rem;
+  background: linear-gradient(135deg, var(--emerald), var(--emerald-light));
+  display: flex; align-items: center; justify-content: space-between;
+}
+.ai-chat-title {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: white;
+}
+.ai-status-dot {
+  width: 8px; height: 8px;
+  background: #7fff7f;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+.ai-close {
+  color: rgba(255,255,255,0.7);
+  font-size: 1.2rem;
+  cursor: none;
+  transition: color 0.2s;
+}
+.ai-close:hover { color: white; }
+.ai-chat-body {
+  padding: 1.2rem;
+  min-height: 200px;
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.ai-msg {
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  max-width: 90%;
+}
+.ai-msg.bot {
+  background: rgba(212,168,67,0.1);
+  border: 1px solid rgba(212,168,67,0.2);
+  align-self: flex-start;
+  color: var(--text-secondary);
+}
+.ai-msg.user {
+  background: rgba(45,122,79,0.2);
+  border: 1px solid rgba(45,122,79,0.3);
+  align-self: flex-end;
+  color: var(--text-primary);
+}
+.ai-typing {
+  display: flex; gap: 4px; padding: 0.7rem 1rem;
+  align-self: flex-start;
+}
+.ai-typing span {
+  width: 6px; height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: typingBounce 1.2s infinite;
+}
+.ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+.ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+.ai-chat-input-wrap {
+  padding: 0.8rem 1rem;
+  border-top: 1px solid var(--glass-border);
+  display: flex; gap: 0.6rem;
+}
+.ai-chat-input {
+  flex: 1;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.8rem;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-family: var(--font-body);
+  outline: none;
+  transition: border-color 0.3s;
+  cursor: text;
+}
+.ai-chat-input:focus { border-color: var(--gold); }
+.ai-send-btn {
+  width: 34px; height: 34px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+  color: #0a0f1a;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem;
+  cursor: none;
+  transition: var(--transition);
+}
+.ai-send-btn:hover { transform: scale(1.1); }
+
+/* ============================================================
+   CONTACT SECTION
+   ============================================================ */
+#contact {
+  background: var(--bg-primary);
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+.contact-info h3 {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+.contact-info p {
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+}
+.contact-details {
+  display: flex; flex-direction: column; gap: 1.2rem;
+}
+.contact-detail {
+  display: flex; align-items: flex-start; gap: 1rem;
+}
+.contact-icon {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-sm);
+  background: rgba(212,168,67,0.1);
+  border: 1px solid rgba(212,168,67,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+.contact-detail:hover .contact-icon {
+  background: rgba(212,168,67,0.2);
+  border-color: var(--gold);
+}
+.contact-detail-text h5 {
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.2rem;
+}
+.contact-detail-text p {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.contact-form {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 2.5rem;
+}
+.form-group {
+  margin-bottom: 1.5rem;
+}
+.form-group label {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-family: var(--font-body);
+  outline: none;
+  transition: border-color 0.3s, background 0.3s;
+  cursor: text;
+}
+.form-group input:focus, .form-group textarea:focus {
+  border-color: var(--gold);
+  background: rgba(212,168,67,0.04);
+}
+.form-group textarea { min-height: 130px; resize: vertical; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-submit {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
+  color: #0a0f1a;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+  box-shadow: 0 8px 25px rgba(212,168,67,0.3);
+  cursor: none;
+}
+.form-submit:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 40px rgba(212,168,67,0.5);
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--glass-border);
+  padding: 4rem 5vw 2rem;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+.footer-brand .nav-logo {
+  font-size: 1.3rem;
+  display: block;
+  margin-bottom: 1rem;
+}
+.footer-brand p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 280px;
+}
+.footer-col h5 {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.2rem;
+}
+.footer-links { display: flex; flex-direction: column; gap: 0.7rem; }
+.footer-links a {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  transition: color 0.3s;
+}
+.footer-links a:hover { color: var(--gold); }
+.footer-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 2rem;
+  border-top: 1px solid var(--glass-border);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.footer-social {
+  display: flex; gap: 0.8rem;
+}
+.social-link {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem;
+  transition: var(--transition);
+  cursor: none;
+}
+.social-link:hover {
+  background: rgba(212,168,67,0.2);
+  border-color: var(--gold);
+  color: var(--gold);
+  transform: translateY(-3px);
+}
+
+/* ============================================================
+   GRADIENT ORBS
+   ============================================================ */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  opacity: 0.15;
+  animation: orbFloat 12s ease-in-out infinite;
+}
+.orb-1 { width: 400px; height: 400px; background: var(--gold); top: 10%; left: -5%; animation-delay: 0s; }
+.orb-2 { width: 300px; height: 300px; background: var(--emerald); top: 40%; right: -5%; animation-delay: 3s; }
+.orb-3 { width: 500px; height: 500px; background: var(--rust); bottom: 0; left: 30%; animation-delay: 6s; }
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -30px) scale(1.05); }
+  66% { transform: translate(-20px, 20px) scale(0.95); }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1024px) {
+  .map-container { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .review-card { width: calc(50% - 0.75rem); }
+}
+@media (max-width: 768px) {
+  nav { padding: 0.9rem 4vw; }
+  section { padding: 50px 4vw; }
+  .hero-stats { gap: 1.5rem; }
+  .hero-stat-number { font-size: 1.8rem; }
+  .hero-stat-label { font-size: 0.6rem; }
+  .hero-cta { flex-direction: column; align-items: center; }
+  .btn-primary, .btn-secondary { width: 100%; max-width: 280px; text-align: center; padding: 1rem; }
+  .review-card { width: calc(100% - 0px); }
+  .footer-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .stalls-canvas-wrap { height: 220px; }
+  #map-canvas { height: 280px; }
+  #video-canvas { height: 220px; }
+  .stalls-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .stall-card { padding: 1.5rem 1.2rem; }
+  .products-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .price-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .price-table { min-width: 500px; }
+  .price-tabs { gap: 0.4rem; }
+  .price-tab { padding: 0.5rem 1rem; font-size: 0.75rem; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .stat-card { padding: 1.5rem 1rem; }
+  .stat-number { font-size: 2rem; }
+  .map-container { grid-template-columns: 1fr; }
+  .map-sidebar { gap: 0.8rem; }
+  .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .contact-form { padding: 1.5rem; }
+  .section-header { margin-bottom: 3rem; }
+  .ai-chat { width: calc(100vw - 2rem); max-width: 320px; }
+  #ai-assistant { bottom: 1rem; right: 1rem; }
+  .vendor-card { width: 240px; }
+  .footer-grid { gap: 2rem; }
+  [data-theme="day"] nav.scrolled { background: rgba(255,251,240,0.98); }
+}
+@media (max-width: 480px) {
+  .hero-title { font-size: clamp(1.8rem, 10vw, 3rem); }
+  .section-title { font-size: clamp(1.5rem, 6vw, 2.5rem); }
+  .stalls-grid { grid-template-columns: 1fr; }
+  .products-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .hero-stats { gap: 1rem; }
+  .hero-badge { font-size: 0.65rem; padding: 0.4rem 1rem; }
+  .filter-btn { padding: 0.5rem 1rem; font-size: 0.72rem; }
+  .stalls-canvas-wrap { height: 180px; }
+  #video-canvas { height: 200px; }
+  #map-canvas { height: 240px; }
+  .ai-chat { width: calc(100vw - 1.5rem); }
+}
+
+/* ============================================================
+   TOAST NOTIFICATION
+   ============================================================ */
+#toast {
+  position: fixed;
+  bottom: 6rem; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(212,168,67,0.4);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 1.5rem;
+  font-size: 0.85rem;
+  color: var(--gold);
+  z-index: 9000;
+  transition: transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  pointer-events: none;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ============================================================
+   MARQUEE BANNER
+   ============================================================ */
+.marquee-section {
+  padding: 1.5rem 0;
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+.marquee-track {
+  display: flex;
+  white-space: nowrap;
+  animation: marqueeRun 20s linear infinite;
+}
+.marquee-track:hover { animation-play-state: paused; }
+.marquee-item {
+  display: inline-flex; align-items: center; gap: 0.8rem;
+  color: #0a0f1a;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0 2rem;
+}
+.marquee-sep { font-size: 0.5rem; opacity: 0.5; }
+@keyframes marqueeRun {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ============================================================
+   AMBIENT LIGHT SWEEP
+   ============================================================ */
+.light-sweep {
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg,
+    rgba(212,168,67,0.03) 30deg,
+    transparent 60deg
+  );
+  animation: lightSweep 20s linear infinite;
+  pointer-events: none;
+}
+@keyframes lightSweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================================
+   PRODUCT CATEGORY COLORS
+   ============================================================ */
+.bg-fruits { background: linear-gradient(135deg, #ff6b35, #f7c59f); }
+.bg-veggies { background: linear-gradient(135deg, #2d9f6b, #a8e6cf); }
+.bg-bread { background: linear-gradient(135deg, #c4873a, #f5d18c); }
+.bg-meat { background: linear-gradient(135deg, #8b2635, #e07b8c); }
+.bg-dairy { background: linear-gradient(135deg, #5b8db8, #c5e3f7); }
+.bg-spices { background: linear-gradient(135deg, #8b4513, #f4a460); }
+.bg-nuts { background: linear-gradient(135deg, #6b4c11, #d4a843); }
+.bg-honey { background: linear-gradient(135deg, #c8860a, #ffd700); }
+
+/* Stall color themes */
+.stall-fruit .stall-icon { background: rgba(255,107,53,0.15); }
+.stall-veggie .stall-icon { background: rgba(45,159,107,0.15); }
+.stall-bread .stall-icon { background: rgba(196,135,58,0.15); }
+.stall-meat .stall-icon { background: rgba(139,38,53,0.15); }
+.stall-fruit .stall-card-glow { background: #ff6b35; top: 0; right: 0; }
+.stall-veggie .stall-card-glow { background: #2d9f6b; top: 0; right: 0; }
+.stall-bread .stall-card-glow { background: #c4873a; top: 0; right: 0; }
+.stall-meat .stall-card-glow { background: #8b2635; top: 0; right: 0; }
+
+/* Progress ring for loading */
+.progress-ring {
+  position: absolute;
+  bottom: 2rem;
+  right: 2rem;
+}
+</style>
+</head>
+<body class="loading">
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- Mobile Nav Overlay -->
+<div class="mobile-nav-overlay" id="mobileOverlay" onclick="closeMenu()"></div>
+
+<!-- TOAST -->
+<div id="toast">✓ Amal bajarildi!</div>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <canvas id="loading-canvas" width="400" height="300" style="position:absolute;opacity:0.2;pointer-events:none;"></canvas>
+  <div class="loading-logo">Zomin<br>Dehqon Bozori</div>
+  <div class="loading-sub">O'zbekiston — Jizzax Viloyati</div>
+  <div class="loading-bar-wrap">
+    <div class="loading-bar" id="loading-bar"></div>
+  </div>
+  <div class="loading-pct" id="loading-pct">0%</div>
+</div>
+
+<!-- PARTICLES -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- AI ASSISTANT -->
+<div id="ai-assistant">
+  <div class="ai-chat" id="ai-chat">
+    <div class="ai-chat-header">
+      <div class="ai-chat-title">
+        <div class="ai-status-dot"></div>
+        Bozor Yordamchisi 🌿
+      </div>
+      <button class="ai-close" onclick="closeAI()">✕</button>
+    </div>
+    <div class="ai-chat-body" id="ai-chat-body">
+      <div class="ai-msg bot">Assalomu alaykum! Men Zomin Dehqon Bozorining AI yordamchisiman 🌾 Sizga qanday yordam bera olaman?</div>
+    </div>
+    <div class="ai-chat-input-wrap">
+      <input type="text" class="ai-chat-input" id="ai-input" placeholder="Savol bering..." onkeypress="handleAIKey(event)">
+      <button class="ai-send-btn" onclick="sendAIMessage()">➤</button>
+    </div>
+  </div>
+  <button class="ai-btn" onclick="toggleAI()" title="AI Yordamchi">
+    <div class="ai-pulse-ring"></div>
+    🌿
+  </button>
+</div>
+
+<!-- NAVIGATION -->
+<nav id="navbar">
+  <div class="nav-logo">🌾 ZDB</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#hero" onclick="closeMenu()">Bosh sahifa</a></li>
+    <li><a href="#market-stalls" onclick="closeMenu()">Rastalar</a></li>
+    <li><a href="#product-gallery" onclick="closeMenu()">Mahsulotlar</a></li>
+    <li><a href="#vendors" onclick="closeMenu()">Sotuvchilar</a></li>
+    <li><a href="#prices" onclick="closeMenu()">Narxlar</a></li>
+    <li><a href="#reviews" onclick="closeMenu()">Fikrlar</a></li>
+    <li><a href="#contact" onclick="closeMenu()">Aloqa</a></li>
+  </ul>
+  <div class="nav-controls">
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()" title="Ovoz">🔇</button>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Mavzu">🌙</button>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HERO SECTION
+     ============================================================ -->
+<section id="hero">
+  <canvas class="hero-bg-canvas" id="hero-canvas"></canvas>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="light-sweep"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="hero-badge-dot"></div>
+      Har kuni ochiq — 06:00 dan 18:00 gacha
+    </div>
+
+    <h1 class="hero-title">
+      <span class="line1">Zomin Dehqon<br>Bozori</span>
+      <span class="line2">O'zbekistonning eng go'zal tabiiy bozori</span>
+    </h1>
+
+    <p class="hero-desc">
+      Jizzax viloyatining Zomin tumanidagi bu noyob bozorga xush kelibsiz — 
+      bu yerda tog'dan tushgan toza mahsulotlar, mehribon dehqonlar va 
+      yuzlab yillik an'analar sizni kutmoqda.
+    </p>
+
+    <div class="hero-cta">
+      <a href="#product-gallery" class="btn-primary"><span>🛒 Mahsulotlarni ko'rish</span></a>
+      <a href="#market-map" class="btn-secondary">🗺 Xaritani ochish</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-number" data-target="250">0</div>
+        <div class="hero-stat-label">Sotuvchi</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-number" data-target="1500">0</div>
+        <div class="hero-stat-label">Kunlik mijoz</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-number" data-target="400">0</div>
+        <div class="hero-stat-label">Mahsulot turi</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-number" data-target="30">0</div>
+        <div class="hero-stat-label">Yil tajriba</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll-indicator">
+    <span class="scroll-text">Pastga suring</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marquee">
+    <span class="marquee-item">🍎 Yangi Mevalar <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🥕 Organik Sabzavotlar <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🍞 Tandirda Yopilgan Non <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🧀 Qo'lda Ishlanilgan Pishloq <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🍯 Togʻ Asali <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🌿 Ziravorlar <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🥩 Toza Go'sht <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🫒 Yog'lar & Moy <span class="marquee-sep">✦</span></span>
+    <!-- Duplicate for seamless loop -->
+    <span class="marquee-item">🍎 Yangi Mevalar <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🥕 Organik Sabzavotlar <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🍞 Tandirda Yopilgan Non <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🧀 Qo'lda Ishlanilgan Pishloq <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🍯 Togʻ Asali <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🌿 Ziravorlar <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🥩 Toza Go'sht <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">🫒 Yog'lar & Moy <span class="marquee-sep">✦</span></span>
+  </div>
+</div>
+
+<!-- ============================================================
+     MARKET STALLS
+     ============================================================ -->
+<section id="market-stalls">
+  <div class="light-sweep" style="opacity:0.5;"></div>
+  <div class="section-header reveal">
+    <div class="section-badge">Rastalar</div>
+    <h2 class="section-title">Bozorning <span class="accent">Qismları</span></h2>
+    <p class="section-subtitle">Zomin bozori 8 ta asosiy bo'limdan iborat bo'lib, har biri o'ziga xos mahsulotlarni taqdim etadi</p>
+  </div>
+
+  <div class="stalls-canvas-wrap reveal">
+    <canvas id="stalls-canvas"></canvas>
+  </div>
+
+  <div class="stalls-grid">
+    <div class="stall-card stall-fruit reveal" style="transition-delay:0.1s">
+      <div class="stall-card-glow"></div>
+      <div class="stall-icon">🍎</div>
+      <div class="stall-name">Meva Rastasi</div>
+      <div class="stall-desc">Togʻdan tushgan toza olma, nok, uzum, shaftoli va yuzdan ortiq meva turlari. Barcha mahsulot kimyosiz.</div>
+      <div class="stall-meta">
+        <div class="stall-rating">⭐ 4.9 <span style="color:var(--text-muted);font-weight:400">(340 ta baho)</span></div>
+        <div class="stall-vendors">45 ta sotuvchi</div>
+      </div>
+    </div>
+    <div class="stall-card stall-veggie reveal" style="transition-delay:0.2s">
+      <div class="stall-card-glow"></div>
+      <div class="stall-icon">🥦</div>
+      <div class="stall-name">Sabzavot Bo'limi</div>
+      <div class="stall-desc">Karam, sabzi, bodring, pomidor, piyoz va boshqa barcha sabzavotlar — to'g'ridan-to'g'ri dehqon dalasidan.</div>
+      <div class="stall-meta">
+        <div class="stall-rating">⭐ 4.8 <span style="color:var(--text-muted);font-weight:400">(280 ta baho)</span></div>
+        <div class="stall-vendors">62 ta sotuvchi</div>
+      </div>
+    </div>
+    <div class="stall-card stall-bread reveal" style="transition-delay:0.3s">
+      <div class="stall-card-glow"></div>
+      <div class="stall-icon">🫓</div>
+      <div class="stall-name">Non Rastasi</div>
+      <div class="stall-desc">Tandirdan chiqqan issiq non, patir, bo'lka, samsa va o'zbek oshxonasining an'anaviy non mahsulotlari.</div>
+      <div class="stall-meta">
+        <div class="stall-rating">⭐ 5.0 <span style="color:var(--text-muted);font-weight:400">(520 ta baho)</span></div>
+        <div class="stall-vendors">18 ta sotuvchi</div>
+      </div>
+    </div>
+    <div class="stall-card stall-meat reveal" style="transition-delay:0.4s">
+      <div class="stall-card-glow"></div>
+      <div class="stall-icon">🥩</div>
+      <div class="stall-name">Go'sht Bo'limi</div>
+      <div class="stall-desc">Qo'y, mol, tovuq go'shtlari. Har tongda yangi yetkaziladi. Vaznli va sifatli mahsulot kafolati.</div>
+      <div class="stall-meta">
+        <div class="stall-rating">⭐ 4.7 <span style="color:var(--text-muted);font-weight:400">(195 ta baho)</span></div>
+        <div class="stall-vendors">28 ta sotuvchi</div>
+      </div>
+    </div>
+    <div class="stall-card reveal" style="transition-delay:0.5s">
+      <div class="stall-card-glow" style="background:#c8860a;"></div>
+      <div class="stall-icon" style="background:rgba(200,134,10,0.15);">🍯</div>
+      <div class="stall-name">Asal va Sut Mahsulotlari</div>
+      <div class="stall-desc">Zomin tog'larining noyob gullaridan olingan toza asal, qatiq, suzma, pishloq va boshqa sut mahsulotlari.</div>
+      <div class="stall-meta">
+        <div class="stall-rating">⭐ 4.9 <span style="color:var(--text-muted);font-weight:400">(445 ta baho)</span></div>
+        <div class="stall-vendors">22 ta sotuvchi</div>
+      </div>
+    </div>
+    <div class="stall-card reveal" style="transition-delay:0.6s">
+      <div class="stall-card-glow" style="background:#8b4513;"></div>
+      <div class="stall-icon" style="background:rgba(139,69,19,0.15);">🌶️</div>
+      <div class="stall-name">Ziravorlar va O'tlar</div>
+      <div class="stall-desc">Qalampir, zira, bodiyon, ko'kyo'g'och, za'faron va boshqa yuzdan ortiq ziravor turlari. Hammasiga ishonsa bo'ladi.</div>
+      <div class="stall-meta">
+        <div class="stall-rating">⭐ 4.8 <span style="color:var(--text-muted);font-weight:400">(310 ta baho)</span></div>
+        <div class="stall-vendors">35 ta sotuvchi</div>
+      </div>
+    </div>
+    <div class="stall-card reveal" style="transition-delay:0.7s">
+      <div class="stall-card-glow" style="background:#6b4c11;"></div>
+      <div class="stall-icon" style="background:rgba(107,76,17,0.15);">🥜</div>
+      <div class="stall-name">Yong'oq va Quruq Mevalar</div>
+      <div class="stall-desc">Yer yong'oq, yong'oq, bodom, pistachyo, o'rik quruq meva va ko'ylak. Shimoliy hududlardan maxsus olib kelinadi.</div>
+      <div class="stall-meta">
+        <div class="stall-rating">⭐ 4.9 <span style="color:var(--text-muted);font-weight:400">(390 ta baho)</span></div>
+        <div class="stall-vendors">30 ta sotuvchi</div>
+      </div>
+    </div>
+    <div class="stall-card reveal" style="transition-delay:0.8s">
+      <div class="stall-card-glow" style="background:#2d5f8a;"></div>
+      <div class="stall-icon" style="background:rgba(45,95,138,0.15);">🧵</div>
+      <div class="stall-name">Hunarmandchilik</div>
+      <div class="stall-desc">An'anaviy o'zbek matosi, gilamlar, kulolchilik, chaqmoqtosh va qo'l hunarmandchilik buyumlari. Noyob sovg'alar.</div>
+      <div class="stall-meta">
+        <div class="stall-rating">⭐ 4.8 <span style="color:var(--text-muted);font-weight:400">(220 ta baho)</span></div>
+        <div class="stall-vendors">40 ta sotuvchi</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PRODUCT GALLERY
+     ============================================================ -->
+<section id="product-gallery">
+  <div class="section-header reveal">
+    <div class="section-badge">Mahsulotlar</div>
+    <h2 class="section-title">Frеsh <span class="accent">Mahsulotlar</span></h2>
+    <p class="section-subtitle">Har kuni ertalab keltirilgan toza, organik mahsulotlar — bevosita dehqon qo'lidan sizning dasturxoningizga</p>
+  </div>
+
+  <div class="product-filters reveal">
+    <button class="filter-btn active" data-filter="all" onclick="filterProducts(this)">🌟 Barchasi</button>
+    <button class="filter-btn" data-filter="fruits" onclick="filterProducts(this)">🍎 Mevalar</button>
+    <button class="filter-btn" data-filter="veggies" onclick="filterProducts(this)">🥬 Sabzavotlar</button>
+    <button class="filter-btn" data-filter="bread" onclick="filterProducts(this)">🍞 Non & Qandolat</button>
+    <button class="filter-btn" data-filter="meat" onclick="filterProducts(this)">🥩 Go'sht</button>
+    <button class="filter-btn" data-filter="dairy" onclick="filterProducts(this)">🧀 Sut Mahsulotlari</button>
+    <button class="filter-btn" data-filter="spices" onclick="filterProducts(this)">🌶️ Ziravorlar</button>
+  </div>
+
+  <div class="products-grid" id="products-grid">
+
+    <div class="product-card reveal" data-cat="fruits">
+      <div class="product-img-wrap">
+        <div class="product-img-bg bg-fruits">🍎</div>
+        <div class="product-badge badge-organic">Organik</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Zomin olmasi</div>
+        <div class="product-origin">📍 Zomin togʻlari, 1800m</div>
+        <div class="product-footer">
+          <div class="product-price">4 500 <span>so'm/kg</span></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-cat="fruits" style="transition-delay:0.05s">
+      <div class="product-img-wrap">
+        <div class="product-img-bg" style="background:linear-gradient(135deg,#6b3fa0,#c084fc)">🍇</div>
+        <div class="product-badge badge-fresh">Yangi</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Tog' uzumi</div>
+        <div class="product-origin">📍 Bog'lar, Jizzax</div>
+        <div class="product-footer">
+          <div class="product-price">6 000 <span>so'm/kg</span></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-cat="fruits" style="transition-delay:0.1s">
+      <div class="product-img-wrap">
+        <div class="product-img-bg" style="background:linear-gradient(135deg,#f97316,#fbbf24)">🍑</div>
+        <div class="product-badge badge-local">Mahalliy</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Shaftoli</div>
+        <div class="product-origin">📍 Farg'ona qo'ltiq</div>
+        <div class="product-footer">
+          <div class="product-price">8 000 <span>so'm/kg</span></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-cat="veggies" style="transition-delay:0.15s">
+      <div class="product-img-wrap">
+        <div class="product-img-bg bg-veggies">🥕</div>
+        <div class="product-badge badge-organic">Organik</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Toza Sabzi</div>
+        <div class="product-origin">📍 Zomin tekisligi</div>
+        <div class="product-footer">
+          <div class="product-price">2 500 <span>so'm/kg</span></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-cat="veggies" style="transition-delay:0.2s">
+      <div class="product-img-wrap">
+        <div class="product-img-bg" style="background:linear-gradient(135deg,#16a34a,#86efac)">🥒</div>
+        <div class="product-badge badge-fresh">Yangi</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Bodring</div>
+        <div class="product-origin">📍 Issiqxona, mahalliy</div>
+        <div class="product-footer">
+          <div class="product-price">3 000 <span>so'm/kg</span></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-cat="veggies" style="transition-delay:0.25s">
+      <div class="product-img-wrap">
+        <div class="product-img-bg" style="background:linear-gradient(135deg,#dc2626,#f87171)">🍅</div>
+        <div class="product-badge badge-hot">Mashhur</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Pomidor</div>
+        <div class="product-origin">📍 Zarafshon vodiysi</div>
+        <div class="product-footer">
+          <div class="product-price">3 500 <span>so'm/kg</span></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-cat="bread" style="transition-delay:0.3s">
+      <div class="product-img-wrap">
+        <div class="product-img-bg bg-bread">🫓</div>
+        <div class="product-badge badge-hot">Issiq</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Tandir Non</div>
+        <div class="product-origin">📍 An'anaviy tandirda</div>
+        <div class="product-footer">
+          <div class="product-price">5 000 <span>so'm/dona</span></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-cat="bread" style="transition-delay:0.35s">
+      <div class="product-img-wrap">
+        <div class="product-img-bg" style="background:linear-gradient(135deg,#92400e,#d4a843)">🥐</div>
+        <div class="product-badge badge-local">Mahalliy</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Patir Non</div>
+        <div class="product-origin">📍 Buxoro usulida</div>
+        <div class="product-footer">
+          <div class="product-price">3 000 <span>so'm/dona</span></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-cat="meat" style="transition-delay:0.4s">
+      <div class="product-img-wrap">
+        <div class="product-img-bg bg-meat">🥩</div>
+        <div class="product-badge badge-fresh">Yangi</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Qo'y go'shti</div>
+        <div class="product-origin">📍 Zomin fermalari</div>
+        <div class="product-footer">
+          <div class="product-price">90 000 <span>so'm/kg</span></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-cat="meat" style="transition-delay:0.45s">
+      <div class="product-img-wrap">
+        <div class="product-img-bg" style="background:linear-gradient(135deg,#7f1d1d,#fca5a5)">🍗</div>
+        <div class="product-badge badge-local">Mahalliy</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Tovuq go'shti</div>
+        <div class="product-origin">📍 Mahalliy parrandachilik</div>
+        <div class="product-footer">
+          <div class="product-price">45 000 <span>so'm/kg</span></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-cat="dairy" style="transition-delay:0.5s">
+      <div class="product-img-wrap">
+        <div class="product-img-bg bg-dairy">🧀</div>
+        <div class="product-badge badge-organic">Organik</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Uy pishlog'i</div>
+        <div class="product-origin">📍 Zomin qishloqlari</div>
+        <div class="product-footer">
+          <div class="product-price">35 000 <span>so'm/kg</span></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" data-cat="spices" style="transition-delay:0.55s">
+      <div class="product-img-wrap">
+        <div class="product-img-bg bg-spices">🌶️</div>
+        <div class="product-badge badge-hot">Mashhur</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">Zomin qalampiri</div>
+        <div class="product-origin">📍 Issiqxona va dala</div>
+        <div class="product-footer">
+          <div class="product-price">12 000 <span>so'm/kg</span></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     INTERACTIVE MAP
+     ============================================================ -->
+<section id="market-map">
+  <div class="section-header reveal">
+    <div class="section-badge">Xarita</div>
+    <h2 class="section-title">Bozor <span class="accent">Xaritasi</span></h2>
+    <p class="section-subtitle">Interaktiv xaritada bozorning har bir qismini, kirish yo'llarini va muhim nuqtalarni ko'ring</p>
+  </div>
+
+  <div class="map-container">
+    <div class="map-canvas-wrap reveal-left">
+      <canvas id="map-canvas"></canvas>
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#d4a843"></div>Meva & Sabzavot</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#c4873a"></div>Non & Qandolat</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#8b2635"></div>Go'sht</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2d7a4f"></div>Dam olish joyi</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#5b8db8"></div>Kirish/Chiqish</div>
+      </div>
+    </div>
+    <div class="map-sidebar reveal-right">
+      <div class="map-info-card">
+        <div class="map-info-icon">📍</div>
+        <h4>Manzil</h4>
+        <p>O'zbekiston, Jizzax viloyati, Zomin tumani, Markaziy bozor ko'chasi 1</p>
+      </div>
+      <div class="map-info-card">
+        <div class="map-info-icon">🕐</div>
+        <h4>Ish vaqti</h4>
+        <p>Dushanba–Shanba: 06:00–18:00<br>Yakshanba: 07:00–15:00<br>Bayramlar: 08:00–14:00</p>
+      </div>
+      <div class="map-info-card">
+        <div class="map-info-icon">🚗</div>
+        <h4>Transport</h4>
+        <p>Toshkentdan: 3 soat (Jizzax orqali)<br>Jizzaxdan: 45 daqiqa<br>Marshrut taksida bevosita</p>
+      </div>
+      <div class="map-info-card">
+        <div class="map-info-icon">🅿️</div>
+        <h4>Parking</h4>
+        <p>Bepul parking: 200+ avtomobil uchun<br>Kasallik parkir: shimoliy tomondan kirish</p>
+      </div>
+      <div class="map-info-card">
+        <div class="map-info-icon">📞</div>
+        <h4>Aloqa</h4>
+        <p>+998 72 123 45 67<br>bozor@zomin.uz</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     VENDORS
+     ============================================================ -->
+<section id="vendors">
+  <div class="section-header reveal">
+    <div class="section-badge">Sotuvchilar</div>
+    <h2 class="section-title">Bizning <span class="accent">Mehribon</span> Sotuvchilar</h2>
+    <p class="section-subtitle">250 dan ortiq tajribali dehqon va hunarmandlar sizni kutmoqda — ularning har biri o'z sohasida usta</p>
+  </div>
+
+  <div class="vendors-scroll-track" id="vendors-row1">
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(212,168,67,0.15)">👨‍🌾</div></div>
+      <div class="vendor-name">Hamid aka</div>
+      <div class="vendor-specialty">Meva sotuvchi</div>
+      <div class="vendor-desc">25 yillik tajriba. Zomin tog'larining eng yaxshi olmalarini yetishtiradi. Organik sertifikatga ega.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Olma</span><span class="vendor-tag">Nok</span><span class="vendor-tag">Organik</span></div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(45,122,79,0.15)">👩‍🌾</div></div>
+      <div class="vendor-name">Mohlaroyim opa</div>
+      <div class="vendor-specialty">Sabzavot sotuvchi</div>
+      <div class="vendor-desc">Uyida parnik o'rnatib, yil bo'yi yangi sabzavot yetkazadi. Barcha mahsulot kimyoviy o'g'itsiz.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Pomidor</span><span class="vendor-tag">Bodring</span><span class="vendor-tag">Karam</span></div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(196,135,58,0.15)">👨‍🍳</div></div>
+      <div class="vendor-name">Baxtiyor usta</div>
+      <div class="vendor-specialty">Tandir ustasi</div>
+      <div class="vendor-desc">Ota-bobolaridan meros tandir usuli. Har tongda 300 dona non yopadi. Bozordagi eng mashhur non.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Tandir non</span><span class="vendor-tag">Patir</span><span class="vendor-tag">Samsa</span></div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(200,134,10,0.15)">🧑‍🌾</div></div>
+      <div class="vendor-name">Zulfiya xonim</div>
+      <div class="vendor-specialty">Asal va sut mahsulotlari</div>
+      <div class="vendor-desc">Tog' asali va qo'lda tayyorlangan sut mahsulotlari. Fermasi Zomin tog'larida 1200m balandlikda.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Asal</span><span class="vendor-tag">Suzma</span><span class="vendor-tag">Pishloq</span></div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(139,69,19,0.15)">👴</div></div>
+      <div class="vendor-name">Qodir bobo</div>
+      <div class="vendor-specialty">Ziravor ustasi</div>
+      <div class="vendor-desc">40 yildan beri ziravorlar savdosi. 120 xil ziravor turini sotadi. Ko'pchilik oshpazlar u bilan hamkorlik qiladi.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Zira</span><span class="vendor-tag">Za'faron</span><span class="vendor-tag">Qalampir</span></div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(107,76,17,0.15)">👩</div></div>
+      <div class="vendor-name">Nodira xonim</div>
+      <div class="vendor-specialty">Quruq mevalar</div>
+      <div class="vendor-desc">Shimoliy hududlardan maxsus olib kelingan yong'oq va quruq mevalar. Sifat va vaznni kafolatlaydi.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Yong'oq</span><span class="vendor-tag">Bodom</span><span class="vendor-tag">O'rik</span></div>
+    </div>
+    <!-- Duplicate for loop -->
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(212,168,67,0.15)">👨‍🌾</div></div>
+      <div class="vendor-name">Hamid aka</div>
+      <div class="vendor-specialty">Meva sotuvchi</div>
+      <div class="vendor-desc">25 yillik tajriba. Zomin tog'larining eng yaxshi olmalarini yetishtiradi. Organik sertifikatga ega.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Olma</span><span class="vendor-tag">Nok</span><span class="vendor-tag">Organik</span></div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(45,122,79,0.15)">👩‍🌾</div></div>
+      <div class="vendor-name">Mohlaroyim opa</div>
+      <div class="vendor-specialty">Sabzavot sotuvchi</div>
+      <div class="vendor-desc">Uyida parnik o'rnatib, yil bo'yi yangi sabzavot yetkazadi. Barcha mahsulot kimyoviy o'g'itsiz.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Pomidor</span><span class="vendor-tag">Bodring</span><span class="vendor-tag">Karam</span></div>
+    </div>
+  </div>
+
+  <div class="vendors-scroll-track vendors-scroll-row2" id="vendors-row2">
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(91,141,184,0.15)">🧑‍🎨</div></div>
+      <div class="vendor-name">Sanjar usta</div>
+      <div class="vendor-specialty">Kulolchilik ustasi</div>
+      <div class="vendor-desc">O'zbek an'anaviy kulolchilik san'ati bilan noyob idishlar yasaydi. Har bir buyum qo'lda bezatiladi.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Idish</span><span class="vendor-tag">Kosa</span><span class="vendor-tag">Ko'za</span></div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(139,38,53,0.15)">👨‍🔧</div></div>
+      <div class="vendor-name">Islom aka</div>
+      <div class="vendor-specialty">Go'sht bo'limi</div>
+      <div class="vendor-desc">Har tongda yangi go'sht yetkazib beradi. Zomin fermalaridan bevosita. Sifat va gigiena kafolati.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Qo'y</span><span class="vendor-tag">Mol</span><span class="vendor-tag">Tovuq</span></div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(70,130,180,0.15)">👩‍💼</div></div>
+      <div class="vendor-name">Farzona xonim</div>
+      <div class="vendor-specialty">Baliq va dengiz mahsulotlari</div>
+      <div class="vendor-desc">Har hafta Amudaryo va boshqa suv havzalaridan yangi baliq olib keladi. Muzlatilgan va yangi tanlash imkoni.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Sazan</span><span class="vendor-tag">Forel</span><span class="vendor-tag">Karp</span></div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(107,76,17,0.15)">👨‍🌾</div></div>
+      <div class="vendor-name">Komil bobo</div>
+      <div class="vendor-specialty">O'simlik moylari</div>
+      <div class="vendor-desc">Eski usulda ziyoli g'ishta bilan siqib olingan o'simlik moylari. Zaytun, kungaboqar, zig'ir moylari.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Zaytun moyi</span><span class="vendor-tag">Kungaboqar</span></div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(45,122,79,0.15)">👩‍🌾</div></div>
+      <div class="vendor-name">Malika xonim</div>
+      <div class="vendor-specialty">Gul va o'simliklar</div>
+      <div class="vendor-desc">Bog'cha va daladagi turli gullar, shifokor o'tlar va dekorativ o'simliklar. Har to'rtanchi keluvchiga chegirma.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Gullar</span><span class="vendor-tag">O'tlar</span><span class="vendor-tag">Daraxt</span></div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(212,168,67,0.15)">👨</div></div>
+      <div class="vendor-name">Alisher aka</div>
+      <div class="vendor-specialty">Tarvuz va qovun</div>
+      <div class="vendor-desc">Xorazm va Qashqadaryo tarvuz-qovunlarini maxsus tanlab olib keladi. Yozgi mavsumda eng talab yuqori.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Tarvuz</span><span class="vendor-tag">Qovun</span><span class="vendor-tag">Qovoq</span></div>
+    </div>
+    <!-- Duplicate -->
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(91,141,184,0.15)">🧑‍🎨</div></div>
+      <div class="vendor-name">Sanjar usta</div>
+      <div class="vendor-specialty">Kulolchilik ustasi</div>
+      <div class="vendor-desc">O'zbek an'anaviy kulolchilik san'ati bilan noyob idishlar yasaydi. Har bir buyum qo'lda bezatiladi.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Idish</span><span class="vendor-tag">Kosa</span><span class="vendor-tag">Ko'za</span></div>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-avatar"><div class="vendor-avatar-inner" style="background:rgba(139,38,53,0.15)">👨‍🔧</div></div>
+      <div class="vendor-name">Islom aka</div>
+      <div class="vendor-specialty">Go'sht bo'limi</div>
+      <div class="vendor-desc">Har tongda yangi go'sht yetkazib beradi. Zomin fermalaridan bevosita. Sifat va gigiena kafolati.</div>
+      <div class="vendor-tags"><span class="vendor-tag">Qo'y</span><span class="vendor-tag">Mol</span><span class="vendor-tag">Tovuq</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PRICE LIST
+     ============================================================ -->
+<section id="prices">
+  <div class="section-header reveal">
+    <div class="section-badge">Narxlar</div>
+    <h2 class="section-title">Bugungi <span class="accent">Narxlar</span></h2>
+    <p class="section-subtitle">Har kuni yangilanadigan joriy bozor narxlari. Narxlar vazniga qarab farq qilishi mumkin.</p>
+  </div>
+
+  <div class="price-tabs reveal">
+    <button class="price-tab active" onclick="showPriceTab(this,'fruits')">🍎 Mevalar</button>
+    <button class="price-tab" onclick="showPriceTab(this,'veggies')">🥦 Sabzavotlar</button>
+    <button class="price-tab" onclick="showPriceTab(this,'meat')">🥩 Go'sht</button>
+    <button class="price-tab" onclick="showPriceTab(this,'dairy')">🧀 Sut mahsulotlari</button>
+    <button class="price-tab" onclick="showPriceTab(this,'spices')">🌿 Ziravorlar</button>
+  </div>
+
+  <div class="price-table-wrap reveal">
+    <div id="price-table-fruits">
+      <table class="price-table">
+        <thead><tr>
+          <th>Mahsulot</th>
+          <th>Narx</th>
+          <th>O'lchov</th>
+          <th>Tendensiya</th>
+          <th>Sifat</th>
+          <th>Mavjudligi</th>
+        </tr></thead>
+        <tbody>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🍎</span><div><div class="price-product-name">Zomin olmasi</div><div class="price-product-sub">Mahalliy, organik</div></div></div></td><td><div class="price-value">4 500</div></td><td>so'm/kg</td><td><span class="price-trend up">▲ 5%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span></div></td><td>Mavjud ✓</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🍇</span><div><div class="price-product-name">Tog' uzumi</div><div class="price-product-sub">Jizzax, yangi</div></div></div></td><td><div class="price-value">6 000</div></td><td>so'm/kg</td><td><span class="price-trend stable">→ 0%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star empty">★</span></div></td><td>Mavjud ✓</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🍑</span><div><div class="price-product-name">Shaftoli</div><div class="price-product-sub">Farg'ona, yangi</div></div></div></td><td><div class="price-value">8 000</div></td><td>so'm/kg</td><td><span class="price-trend down">▼ 3%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span></div></td><td>Mavjud ✓</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🍊</span><div><div class="price-product-name">Mandarin</div><div class="price-product-sub">Import</div></div></div></td><td><div class="price-value">12 000</div></td><td>so'm/kg</td><td><span class="price-trend up">▲ 8%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star empty">★</span><span class="quality-star empty">★</span></div></td><td>Cheklangan</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🍋</span><div><div class="price-product-name">Limon</div><div class="price-product-sub">Import</div></div></div></td><td><div class="price-value">15 000</div></td><td>so'm/kg</td><td><span class="price-trend stable">→ 0%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star empty">★</span></div></td><td>Mavjud ✓</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🫐</span><div><div class="price-product-name">O'rik</div><div class="price-product-sub">Zomin, organik</div></div></div></td><td><div class="price-value">5 500</div></td><td>so'm/kg</td><td><span class="price-trend up">▲ 2%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span></div></td><td>Mavjud ✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="price-table-veggies" style="display:none">
+      <table class="price-table">
+        <thead><tr><th>Mahsulot</th><th>Narx</th><th>O'lchov</th><th>Tendensiya</th><th>Sifat</th><th>Mavjudligi</th></tr></thead>
+        <tbody>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🥕</span><div><div class="price-product-name">Sabzi</div><div class="price-product-sub">Mahalliy, yangi</div></div></div></td><td><div class="price-value">2 500</div></td><td>so'm/kg</td><td><span class="price-trend down">▼ 4%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span></div></td><td>Mavjud ✓</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🥒</span><div><div class="price-product-name">Bodring</div><div class="price-product-sub">Issiqxona</div></div></div></td><td><div class="price-value">3 000</div></td><td>so'm/kg</td><td><span class="price-trend stable">→ 0%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star empty">★</span></div></td><td>Mavjud ✓</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🍅</span><div><div class="price-product-name">Pomidor</div><div class="price-product-sub">Zarafshon</div></div></div></td><td><div class="price-value">3 500</div></td><td>so'm/kg</td><td><span class="price-trend up">▲ 6%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span></div></td><td>Mavjud ✓</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🧅</span><div><div class="price-product-name">Piyoz</div><div class="price-product-sub">Mahalliy</div></div></div></td><td><div class="price-value">1 800</div></td><td>so'm/kg</td><td><span class="price-trend down">▼ 2%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star empty">★</span></div></td><td>Ko'p miqdorda</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🧄</span><div><div class="price-product-name">Sarimsoq</div><div class="price-product-sub">Organik</div></div></div></td><td><div class="price-value">8 000</div></td><td>so'm/kg</td><td><span class="price-trend stable">→ 0%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span></div></td><td>Mavjud ✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="price-table-meat" style="display:none">
+      <table class="price-table">
+        <thead><tr><th>Mahsulot</th><th>Narx</th><th>O'lchov</th><th>Tendensiya</th><th>Sifat</th><th>Mavjudligi</th></tr></thead>
+        <tbody>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🥩</span><div><div class="price-product-name">Qo'y go'shti</div><div class="price-product-sub">Zomin, yangi</div></div></div></td><td><div class="price-value">90 000</div></td><td>so'm/kg</td><td><span class="price-trend up">▲ 3%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span></div></td><td>Mavjud ✓</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🐄</span><div><div class="price-product-name">Mol go'shti</div><div class="price-product-sub">Ferma</div></div></div></td><td><div class="price-value">75 000</div></td><td>so'm/kg</td><td><span class="price-trend stable">→ 0%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star empty">★</span></div></td><td>Mavjud ✓</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🍗</span><div><div class="price-product-name">Tovuq go'shti</div><div class="price-product-sub">Broiler</div></div></div></td><td><div class="price-value">45 000</div></td><td>so'm/kg</td><td><span class="price-trend down">▼ 5%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star empty">★</span></div></td><td>Ko'p miqdorda</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="price-table-dairy" style="display:none">
+      <table class="price-table">
+        <thead><tr><th>Mahsulot</th><th>Narx</th><th>O'lchov</th><th>Tendensiya</th><th>Sifat</th><th>Mavjudligi</th></tr></thead>
+        <tbody>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🧀</span><div><div class="price-product-name">Uy pishlog'i</div><div class="price-product-sub">Qo'l bilan</div></div></div></td><td><div class="price-value">35 000</div></td><td>so'm/kg</td><td><span class="price-trend up">▲ 4%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span></div></td><td>Mavjud ✓</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🍯</span><div><div class="price-product-name">Tog' asali</div><div class="price-product-sub">Zomin, natural</div></div></div></td><td><div class="price-value">80 000</div></td><td>so'm/kg</td><td><span class="price-trend stable">→ 0%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span></div></td><td>Cheklangan</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🥛</span><div><div class="price-product-name">Qatiq</div><div class="price-product-sub">Ferma</div></div></div></td><td><div class="price-value">8 000</div></td><td>so'm/L</td><td><span class="price-trend down">▼ 2%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star empty">★</span></div></td><td>Mavjud ✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="price-table-spices" style="display:none">
+      <table class="price-table">
+        <thead><tr><th>Mahsulot</th><th>Narx</th><th>O'lchov</th><th>Tendensiya</th><th>Sifat</th><th>Mavjudligi</th></tr></thead>
+        <tbody>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🌿</span><div><div class="price-product-name">Zira</div><div class="price-product-sub">O'zbekiston, organik</div></div></div></td><td><div class="price-value">25 000</div></td><td>so'm/kg</td><td><span class="price-trend stable">→ 0%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span></div></td><td>Mavjud ✓</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🌶️</span><div><div class="price-product-name">Qizil qalampir</div><div class="price-product-sub">Mahalliy</div></div></div></td><td><div class="price-value">18 000</div></td><td>so'm/kg</td><td><span class="price-trend up">▲ 7%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star empty">★</span></div></td><td>Mavjud ✓</td></tr>
+          <tr><td><div class="price-product-cell"><span class="price-emoji">🌸</span><div><div class="price-product-name">Za'faron</div><div class="price-product-sub">Premium</div></div></div></td><td><div class="price-value">450 000</div></td><td>so'm/100g</td><td><span class="price-trend stable">→ 0%</span></td><td><div class="price-quality"><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span><span class="quality-star">★</span></div></td><td>Cheklangan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     STATISTICS
+     ============================================================ -->
+<section id="statistics" style="position:relative;overflow:hidden;">
+  <canvas id="stats-canvas"></canvas>
+  <div class="stats-content">
+    <div class="section-header reveal">
+      <div class="section-badge">Statistika</div>
+      <h2 class="section-title">Bozor <span class="accent">Ko'rsatkichlari</span></h2>
+      <p class="section-subtitle">Zomin Dehqon Bozorining yillik natijalari va o'sish ko'rsatkichlari</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card reveal" style="transition-delay:0.1s">
+        <span class="stat-icon">👨‍👩‍👧‍👦</span>
+        <div class="stat-number" data-target="250">0</div>
+        <div class="stat-label">Faol sotuvchi</div>
+        <div class="stat-sub">2024 yil holatiga</div>
+      </div>
+      <div class="stat-card reveal" style="transition-delay:0.2s">
+        <span class="stat-icon">🛒</span>
+        <div class="stat-number" data-target="1500">0</div>
+        <div class="stat-label">Kunlik mijozlar</div>
+        <div class="stat-sub">O'rtacha ko'rsatkich</div>
+      </div>
+      <div class="stat-card reveal" style="transition-delay:0.3s">
+        <span class="stat-icon">📦</span>
+        <div class="stat-number" data-target="400">0</div>
+        <div class="stat-label">Mahsulot turlari</div>
+        <div class="stat-sub">Barcha bo'limlarda</div>
+      </div>
+      <div class="stat-card reveal" style="transition-delay:0.4s">
+        <span class="stat-icon">⭐</span>
+        <div class="stat-number" data-target="98">0</div>
+        <div class="stat-label">Mamnunlik (%)</div>
+        <div class="stat-sub">Mijozlar bahosi</div>
+      </div>
+      <div class="stat-card reveal" style="transition-delay:0.5s">
+        <span class="stat-icon">🏆</span>
+        <div class="stat-number" data-target="30">0</div>
+        <div class="stat-label">Yil tarixi</div>
+        <div class="stat-sub">1994 yildan buyon</div>
+      </div>
+      <div class="stat-card reveal" style="transition-delay:0.6s">
+        <span class="stat-icon">💰</span>
+        <div class="stat-number" data-target="5">0</div>
+        <div class="stat-label">Mlrd so'm aylanma</div>
+        <div class="stat-sub">Yillik</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     REVIEWS
+     ============================================================ -->
+<section id="reviews">
+  <div class="section-header reveal">
+    <div class="section-badge">Fikr-mulohazalar</div>
+    <h2 class="section-title">Mijozlar <span class="accent">Fikrlari</span></h2>
+    <p class="section-subtitle">Zomin bozorini sevuvchi va muntazam tashrif buyuruvchi mijozlarimiz nima deydi</p>
+  </div>
+
+  <div class="reviews-slider reveal">
+    <div class="reviews-track" id="reviews-track">
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">Zomin bozori — bu shunchaki savdo joyi emas, bu an'ana. Har yakshanba ertalab bu yerga borib, yangi olma va tandirdan chiqqan issiq non olish — mening hayotimning bir qismi bo'lib qolgan.</p>
+        <div class="review-author">
+          <div class="review-avatar">👩</div>
+          <div class="review-author-info">
+            <h5>Dilnoza Karimova</h5>
+            <span>Zomin tumani, doimiy mijoz</span>
+            <div class="review-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">Men Toshkentdan maxsus Zomin bozoriga kelayman. Bu yerning tog' asali va uy pishlog'iga o'xshashini hech qaerda topa olmadim. Sifat va narx nisbati ajoyib!</p>
+        <div class="review-author">
+          <div class="review-avatar">👨</div>
+          <div class="review-author-info">
+            <h5>Jasur Rahimov</h5>
+            <span>Toshkent shahri</span>
+            <div class="review-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">Bozordagi sotuvchilar juda mehribon va halol. Hech qachon aldanmadim. Mahsulotlarning yangiligi va sifatiga oid hech qanday shubham yo'q. Mana 15 yildan beri ushbu bozorning doimiy mijoziman.</p>
+        <div class="review-author">
+          <div class="review-avatar">👩‍🦳</div>
+          <div class="review-author-info">
+            <h5>Feruza Yusupova</h5>
+            <span>Jizzax shahri, oshpaz</span>
+            <div class="review-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">Restaurant uchun mahsulot sotib olishga kelamanman. Zomin bozori — bizning asosiy manbaymiz. Bu yerdan olinadigan sabzavotlar va mevalarning ta'mi shahardagilardan butunlay farq qiladi.</p>
+        <div class="review-author">
+          <div class="review-avatar">👨‍🍳</div>
+          <div class="review-author-info">
+            <h5>Sherzod Mirzaev</h5>
+            <span>"Zomin Taomi" restorani egasi</span>
+            <div class="review-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">Bu bozor men uchun bolaligim xotiralarini qaytaradi. Ota-onam bilan kelardik, endi farzandlarim bilan kelyapman. Avloddan avlodga o'tadigan an'ana bu!</p>
+        <div class="review-author">
+          <div class="review-avatar">👴</div>
+          <div class="review-author-info">
+            <h5>Mansur Toshmatov</h5>
+            <span>Zomin tumani, 60+ yosh</span>
+            <div class="review-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-quote">"</div>
+        <p class="review-text">Zomin bozorida faqat mahsulot emas, butun bir tajriba bor. Ranglar, hidlar, ovozlar — hammasi birlashib noyob muhit yaratadi. Turistlar uchun albatta tavsiya qilaman!</p>
+        <div class="review-author">
+          <div class="review-avatar">🌍</div>
+          <div class="review-author-info">
+            <h5>Akram Nazarov</h5>
+            <span>Sayohat bloggeri</span>
+            <div class="review-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slider-controls">
+      <button class="slider-btn" onclick="slideReviews(-1)">←</button>
+      <div class="slider-dots" id="slider-dots">
+        <div class="slider-dot active"></div>
+        <div class="slider-dot"></div>
+        <div class="slider-dot"></div>
+        <div class="slider-dot"></div>
+      </div>
+      <button class="slider-btn" onclick="slideReviews(1)">→</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     VIDEO SECTION
+     ============================================================ -->
+<section id="video-section">
+  <div class="section-header reveal">
+    <div class="section-badge">Video</div>
+    <h2 class="section-title">Bozorni <span class="accent">Virtual</span> Tomosha Qiling</h2>
+    <p class="section-subtitle">Zomin Dehqon Bozorining asl muhitini virtual tur orqali his qiling — go'zal tog' tabiatidan to yurak isituvchi bozorgacha</p>
+  </div>
+
+  <div class="video-wrap reveal" onclick="toggleVideo()">
+    <canvas id="video-canvas"></canvas>
+    <div class="video-overlay" id="video-overlay">
+      <button class="play-btn" id="play-btn">▶</button>
+    </div>
+    <div class="video-info">
+      <h4>Zomin Bozori — Virtual Tur 2024</h4>
+      <span>14:32 daqiqa • O'zbek va Rus tillarida</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CONTACT
+     ============================================================ -->
+<section id="contact">
+  <div class="section-header reveal">
+    <div class="section-badge">Aloqa</div>
+    <h2 class="section-title">Biz Bilan <span class="accent">Bog'laning</span></h2>
+    <p class="section-subtitle">Savollaringiz bo'lsa yoki buyurtma bermoqchi bo'lsangiz, biz har doim yordam berishga tayyormiz</p>
+  </div>
+
+  <div class="contact-grid">
+    <div class="contact-info reveal-left">
+      <h3>Zomin Dehqon Bozori</h3>
+      <p>1994 yildan buyon Zomin tumanining yurak bozori sifatida faoliyat ko'rsatib kelmoqdamiz. Bizning maqsadimiz — toza, sifatli va arzon mahsulotlarni xalqimizga yetkazish.</p>
+      <div class="contact-details">
+        <div class="contact-detail">
+          <div class="contact-icon">📍</div>
+          <div class="contact-detail-text">
+            <h5>Manzil</h5>
+            <p>Jizzax viloyati, Zomin tumani,<br>Markaziy bozor ko'chasi, 1-uy</p>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-icon">📞</div>
+          <div class="contact-detail-text">
+            <h5>Telefon</h5>
+            <p>+998 94 866 01 06<br>+998 94 866 01 06 (WhatsApp)</p>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-icon">📧</div>
+          <div class="contact-detail-text">
+            <h5>Email</h5>
+            <p>cmonodir@gmail.com</p>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-icon">🕐</div>
+          <div class="contact-detail-text">
+            <h5>Ish vaqti</h5>
+            <p>Dushanba–Shanba: 06:00–18:00<br>Yakshanba: 07:00–15:00</p>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-icon">🌐</div>
+          <div class="contact-detail-text">
+            <h5>Ijtimoiy tarmoqlar</h5>
+            <p>@zominbozor — Instagram, Telegram, Facebook</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form reveal-right">
+      <div class="form-group form-row">
+        <div>
+          <label>Ismingiz</label>
+          <input type="text" placeholder="Karim">
+        </div>
+        <div>
+          <label>Familiyangiz</label>
+          <input type="text" placeholder="Toshmatov">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Telefon raqamingiz</label>
+        <input type="tel" placeholder="+998 90 000 00 00">
+      </div>
+      <div class="form-group">
+        <label>Maqsad</label>
+        <select>
+          <option>Umumiy savol</option>
+          <option>Mahsulot haqida</option>
+          <option>Sotuvchi bo'lish</option>
+          <option>Reklama va hamkorlik</option>
+          <option>Shikoyat</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Xabar</label>
+        <textarea placeholder="Savolingizni yozing..."></textarea>
+      </div>
+      <button class="form-submit" onclick="submitForm()">📨 Xabar Yuborish</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="nav-logo">🌾 Zomin Dehqon Bozori</span>
+      <p>O'zbekistonning Jizzax viloyatidagi eng yirik va sifatli qishloq xo'jalik bozori. 1994 yildan beri xizmatda.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Navigatsiya</h5>
+      <div class="footer-links">
+        <a href="#hero">Bosh sahifa</a>
+        <a href="#market-stalls">Bozor qismlari</a>
+        <a href="#product-gallery">Mahsulotlar</a>
+        <a href="#market-map">Xarita</a>
+        <a href="#vendors">Sotuvchilar</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Ma'lumot</h5>
+      <div class="footer-links">
+        <a href="#prices">Narxlar</a>
+        <a href="#reviews">Fikrlar</a>
+        <a href="#statistics">Statistika</a>
+        <a href="#contact">Aloqa</a>
+        <a href="#">Yangiliklar</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Qo'llab-quvvatlash</h5>
+      <div class="footer-links">
+        <a href="#">Sotuvchi bo'lish</a>
+        <a href="#">Maxfiylik siyosati</a>
+        <a href="#">Foydalanish shartlari</a>
+        <a href="#">Hamkorlik</a>
+        <a href="#">FAQ</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 Zomin Dehqon Bozori. Barcha huquqlar himoyalangan.</span>
+    <div class="footer-social">
+      <a class="social-link" href="#">📘</a>
+      <a class="social-link" href="#">📸</a>
+      <a class="social-link" href="#">✈️</a>
+      <a class="social-link" href="#">▶️</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ============================================================
+   LOADING SCREEN
+   ============================================================ */
+(function(){
+  const bar = document.getElementById('loading-bar');
+  const pct = document.getElementById('loading-pct');
+  let progress = 0;
+  const interval = setInterval(() => {
+    progress += Math.random() * 4 + 1;
+    if (progress >= 100) {
+      progress = 100;
+      clearInterval(interval);
+      setTimeout(() => {
+        document.getElementById('loading-screen').classList.add('hidden');
+        document.body.classList.remove('loading');
+        startAnimations();
+      }, 500);
+    }
+    bar.style.width = progress + '%';
+    pct.textContent = Math.floor(progress) + '%';
+  }, 60);
+
+  // Loading canvas animation
+  const lc = document.getElementById('loading-canvas');
+  if(lc){
+    const ctx = lc.getContext('2d');
+    lc.width = 400; lc.height = 300;
+    let t = 0;
+    function drawLoading(){
+      ctx.clearRect(0,0,400,300);
+      for(let i=0;i<12;i++){
+        const angle = (i/12)*Math.PI*2 + t;
+        const x = 200 + Math.cos(angle)*80;
+        const y = 150 + Math.sin(angle)*80;
+        const alpha = (Math.sin(t*3+i)+1)/2;
+        ctx.beginPath();
+        ctx.arc(x,y,4+alpha*4,0,Math.PI*2);
+        ctx.fillStyle = `rgba(212,168,67,${alpha*0.8})`;
+        ctx.fill();
+      }
+      t += 0.04;
+      requestAnimationFrame(drawLoading);
+    }
+    drawLoading();
+  }
+})();
+
+/* ============================================================
+   MOBILE DETECT
+   ============================================================ */
+const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth < 768;
+const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+
+/* ============================================================
+   HAMBURGER MENU
+   ============================================================ */
+window.toggleMenu = function(){
+  const hamburger = document.getElementById('hamburger');
+  const navLinks = document.getElementById('navLinks');
+  const overlay = document.getElementById('mobileOverlay');
+  hamburger.classList.toggle('open');
+  navLinks.classList.toggle('open');
+  overlay.classList.toggle('open');
+  document.body.style.overflow = navLinks.classList.contains('open') ? 'hidden' : '';
+};
+window.closeMenu = function(){
+  const hamburger = document.getElementById('hamburger');
+  const navLinks = document.getElementById('navLinks');
+  const overlay = document.getElementById('mobileOverlay');
+  hamburger.classList.remove('open');
+  navLinks.classList.remove('open');
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+};
+
+/* ============================================================
+   CUSTOM CURSOR — Desktop only
+   ============================================================ */
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+if(!isTouchDevice){
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx+'px'; dot.style.top = my+'px';
+  });
+  function animateRing(){
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx+'px'; ring.style.top = ry+'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+  document.querySelectorAll('a,button,.stall-card,.product-card,.vendor-card,.map-info-card,.stat-card,.review-card,.filter-btn,.price-tab,.slider-btn,.social-link,.add-btn,.form-submit,.play-btn,.ai-btn,.theme-toggle,.sound-btn').forEach(el => {
+    el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+    el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+  });
+}
+
+/* ============================================================
+   PARTICLE SYSTEM (Background) — Optimized for mobile
+   ============================================================ */
+const pCanvas = document.getElementById('particle-canvas');
+const pCtx = pCanvas.getContext('2d');
+let particles = [];
+let isDark = true;
+
+// Reduce particles on mobile to prevent freezing
+const PARTICLE_COUNT = isMobile ? 40 : 120;
+const PARTICLE_CONNECT_DIST = isMobile ? 0 : 80; // disable connections on mobile
+
+function resizeParticleCanvas(){
+  pCanvas.width = window.innerWidth;
+  pCanvas.height = window.innerHeight;
+}
+resizeParticleCanvas();
+window.addEventListener('resize', resizeParticleCanvas);
+
+class Particle {
+  constructor(){
+    this.reset();
+  }
+  reset(){
+    this.x = Math.random() * pCanvas.width;
+    this.y = Math.random() * pCanvas.height;
+    this.size = Math.random() * 2 + 0.5;
+    this.speedX = (Math.random() - 0.5) * 0.4;
+    this.speedY = (Math.random() - 0.5) * 0.4;
+    this.life = 1;
+    this.maxLife = Math.random() * 200 + 100;
+    this.age = 0;
+    this.opacity = Math.random() * 0.6 + 0.1;
+    this.pulse = Math.random() * Math.PI * 2;
+  }
+  update(){
+    this.x += this.speedX;
+    this.y += this.speedY;
+    this.age++;
+    this.pulse += 0.02;
+    if(this.age > this.maxLife || this.x < 0 || this.x > pCanvas.width || this.y < 0 || this.y > pCanvas.height){
+      this.reset();
+    }
+  }
+  draw(){
+    const alpha = this.opacity * (0.7 + 0.3 * Math.sin(this.pulse));
+    const color = isDark ? `rgba(212,168,67,${alpha})` : `rgba(160,120,32,${alpha*0.5})`;
+    pCtx.beginPath();
+    pCtx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+    pCtx.fillStyle = color;
+    pCtx.fill();
+  }
+}
+
+for(let i=0;i<PARTICLE_COUNT;i++) particles.push(new Particle());
+
+function animateParticles(){
+  pCtx.clearRect(0,0,pCanvas.width,pCanvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  // Draw subtle connections (desktop only — too heavy for mobile)
+  if(PARTICLE_CONNECT_DIST > 0){
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx+dy*dy);
+        if(dist < PARTICLE_CONNECT_DIST){
+          const alpha = (1 - dist/PARTICLE_CONNECT_DIST) * 0.08;
+          pCtx.beginPath();
+          pCtx.moveTo(particles[i].x, particles[i].y);
+          pCtx.lineTo(particles[j].x, particles[j].y);
+          pCtx.strokeStyle = isDark ? `rgba(212,168,67,${alpha})` : `rgba(160,120,32,${alpha*0.4})`;
+          pCtx.lineWidth = 0.5;
+          pCtx.stroke();
+        }
+      }
+    }
+  }
+  requestAnimationFrame(animateParticles);
+}
+
+/* ============================================================
+   HERO CANVAS — Animated wave/aurora
+   ============================================================ */
+function initHeroCanvas(){
+  const canvas = document.getElementById('hero-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  function resize(){ canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  let t = 0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    // Draw aurora waves
+    for(let layer=0;layer<5;layer++){
+      const gradient = ctx.createLinearGradient(0,0,canvas.width,0);
+      const hue = 35 + layer * 15;
+      gradient.addColorStop(0, `hsla(${hue},80%,50%,0)`);
+      gradient.addColorStop(0.3+layer*0.05, `hsla(${hue},80%,50%,0.06)`);
+      gradient.addColorStop(0.6-layer*0.02, `hsla(${hue+20},80%,60%,0.04)`);
+      gradient.addColorStop(1, `hsla(${hue},80%,50%,0)`);
+      ctx.beginPath();
+      const yBase = canvas.height * (0.3 + layer*0.12);
+      ctx.moveTo(0, yBase);
+      for(let x=0;x<=canvas.width;x+=4){
+        const y = yBase + Math.sin(x*0.008 + t + layer) * 60
+                        + Math.sin(x*0.004 + t*0.7 + layer*2) * 40
+                        + Math.sin(x*0.012 + t*1.3 + layer) * 20;
+        ctx.lineTo(x,y);
+      }
+      ctx.lineTo(canvas.width, canvas.height);
+      ctx.lineTo(0, canvas.height);
+      ctx.closePath();
+      ctx.fillStyle = gradient;
+      ctx.fill();
+    }
+    // Floating orbs
+    for(let i=0;i<6;i++){
+      const x = canvas.width*(0.1 + i*0.16) + Math.sin(t*0.5+i)*40;
+      const y = canvas.height*0.4 + Math.cos(t*0.4+i)*60;
+      const r = 60+i*20;
+      const grad = ctx.createRadialGradient(x,y,0,x,y,r);
+      grad.addColorStop(0, `hsla(${40+i*15},80%,60%,0.06)`);
+      grad.addColorStop(1, 'transparent');
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+    t += 0.012;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ============================================================
+   STALLS CANVAS — 3D Market Stalls
+   ============================================================ */
+function initStallsCanvas(){
+  const canvas = document.getElementById('stalls-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  window.addEventListener('resize', ()=>{ canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; });
+  
+  const stalls = [
+    {x:0.1,label:'🍎',color:'#e07040',name:'Mevalar'},
+    {x:0.25,label:'🥦',color:'#40a070',name:'Sabzavot'},
+    {x:0.4,label:'🫓',color:'#c08030',name:'Non'},
+    {x:0.55,label:'🥩',color:'#c03040',name:"Go'sht"},
+    {x:0.7,label:'🍯',color:'#d4a020',name:'Asal'},
+    {x:0.85,label:'🌶️',color:'#c04020',name:'Ziravorlar'},
+  ];
+  
+  let t = 0;
+  let mouseX = canvas.width/2;
+  canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    mouseX = e.clientX - rect.left;
+  });
+  
+  function drawStall(s, animated){
+    const w = canvas.width;
+    const h = canvas.height;
+    const cx = s.x * w;
+    const baseY = h * 0.7;
+    const stallW = w * 0.11;
+    const stallH = h * 0.35;
+    const dist = Math.abs(mouseX - cx) / w;
+    const hover = Math.max(0, 1 - dist*6);
+    const lift = Math.sin(t*1.2 + s.x*10) * 6 + hover * 15;
+    
+    // Shadow
+    ctx.save();
+    ctx.globalAlpha = 0.15 + hover*0.1;
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY+5, stallW*0.6, 8, 0, 0, Math.PI*2);
+    ctx.fillStyle = '#000';
+    ctx.fill();
+    ctx.restore();
+    
+    // Stall body
+    ctx.save();
+    ctx.globalAlpha = 0.92 + hover*0.08;
+    // Front face
+    const gy = baseY - stallH - lift;
+    const grad = ctx.createLinearGradient(cx-stallW/2, gy, cx+stallW/2, baseY);
+    grad.addColorStop(0, s.color+'cc');
+    grad.addColorStop(1, s.color+'66');
+    ctx.beginPath();
+    ctx.roundRect(cx-stallW/2, gy, stallW, stallH, 8);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = s.color+'aa';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    
+    // Roof (awning)
+    const roofGrad = ctx.createLinearGradient(cx-stallW/2-10, gy-25, cx+stallW/2+10, gy);
+    roofGrad.addColorStop(0, s.color+'ff');
+    roofGrad.addColorStop(1, s.color+'99');
+    ctx.beginPath();
+    ctx.moveTo(cx-stallW/2-12, gy+2);
+    ctx.lineTo(cx+stallW/2+12, gy+2);
+    ctx.lineTo(cx+stallW/2+5, gy-22);
+    ctx.lineTo(cx-stallW/2-5, gy-22);
+    ctx.closePath();
+    ctx.fillStyle = roofGrad;
+    ctx.fill();
+    
+    // Stripes on awning
+    for(let i=0;i<5;i++){
+      const sx = cx-stallW/2-5 + i*(stallW+14)/4;
+      ctx.beginPath();
+      ctx.moveTo(sx, gy-22);
+      ctx.lineTo(sx-5, gy+2);
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    
+    // Glow effect on hover
+    if(hover > 0.1){
+      const glow = ctx.createRadialGradient(cx, gy+stallH/2-lift, 0, cx, gy+stallH/2-lift, stallW);
+      glow.addColorStop(0, s.color+'33');
+      glow.addColorStop(1, 'transparent');
+      ctx.globalAlpha = hover*0.5;
+      ctx.beginPath();
+      ctx.arc(cx, gy+stallH/2, stallW, 0, Math.PI*2);
+      ctx.fillStyle = glow;
+      ctx.fill();
+    }
+    
+    // Emoji icon
+    ctx.globalAlpha = 1;
+    ctx.font = `${Math.floor(stallW*0.45)}px serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(s.label, cx, gy+stallH*0.5-lift);
+    
+    // Label
+    ctx.font = `bold ${Math.floor(stallW*0.14)}px 'DM Sans', sans-serif`;
+    ctx.fillStyle = '#ffffff';
+    ctx.globalAlpha = 0.9;
+    ctx.fillText(s.name, cx, gy+stallH*0.82-lift);
+    
+    ctx.restore();
+  }
+  
+  function drawFloor(){
+    const h = canvas.height;
+    const w = canvas.width;
+    // Ground tiles
+    const tileW = 60, tileH = 20;
+    ctx.save();
+    ctx.globalAlpha = 0.08;
+    for(let r=0;r<6;r++){
+      for(let c=0;c<w/tileW+1;c++){
+        const x = c*tileW + (r%2)*tileW/2;
+        const y = h*0.65 + r*tileH;
+        ctx.beginPath();
+        ctx.rect(x,y,tileW-1,tileH-1);
+        ctx.fillStyle = r%2===0 ? '#d4a843' : '#a07820';
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+    
+    // Horizon line
+    const hGrad = ctx.createLinearGradient(0, h*0.65, 0, h*0.7);
+    hGrad.addColorStop(0, 'rgba(212,168,67,0.15)');
+    hGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = hGrad;
+    ctx.fillRect(0, h*0.65, w, h*0.05);
+  }
+  
+  function drawBackground(){
+    const w = canvas.width, h = canvas.height;
+    // Sky gradient
+    const skyGrad = ctx.createLinearGradient(0,0,0,h*0.7);
+    if(isDark){
+      skyGrad.addColorStop(0, '#060c18');
+      skyGrad.addColorStop(1, '#0d1a30');
+    } else {
+      skyGrad.addColorStop(0, '#87CEEB');
+      skyGrad.addColorStop(1, '#E0F4FF');
+    }
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0,0,w,h);
+    
+    // Stars/sun
+    if(isDark){
+      for(let i=0;i<60;i++){
+        const sx = (Math.sin(i*137.5)*0.5+0.5)*w;
+        const sy = (Math.cos(i*137.5)*0.5+0.5)*h*0.6;
+        ctx.beginPath();
+        ctx.arc(sx,sy,Math.random()<0.1?1.5:0.8,0,Math.PI*2);
+        ctx.fillStyle = `rgba(255,255,255,${0.3+Math.sin(t+i)*0.3})`;
+        ctx.fill();
+      }
+    } else {
+      // Sun
+      const sunX = w*0.85, sunY = h*0.15;
+      const sunGrad = ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,60);
+      sunGrad.addColorStop(0, 'rgba(255,220,50,0.9)');
+      sunGrad.addColorStop(0.5, 'rgba(255,180,30,0.4)');
+      sunGrad.addColorStop(1, 'transparent');
+      ctx.fillStyle = sunGrad;
+      ctx.beginPath();
+      ctx.arc(sunX,sunY,60,0,Math.PI*2);
+      ctx.fill();
+    }
+    
+    // Mountains
+    ctx.save();
+    ctx.globalAlpha = 0.25;
+    ctx.beginPath();
+    ctx.moveTo(0, h*0.65);
+    ctx.lineTo(w*0.05, h*0.35);
+    ctx.lineTo(w*0.15, h*0.55);
+    ctx.lineTo(w*0.25, h*0.25);
+    ctx.lineTo(w*0.35, h*0.45);
+    ctx.lineTo(w*0.5, h*0.2);
+    ctx.lineTo(w*0.6, h*0.4);
+    ctx.lineTo(w*0.75, h*0.28);
+    ctx.lineTo(w*0.85, h*0.42);
+    ctx.lineTo(w*0.95, h*0.33);
+    ctx.lineTo(w, h*0.5);
+    ctx.lineTo(w, h*0.65);
+    ctx.closePath();
+    ctx.fillStyle = isDark ? '#1a3050' : '#6b9ab8';
+    ctx.fill();
+    ctx.restore();
+  }
+  
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drawBackground();
+    drawFloor();
+    stalls.forEach(s => drawStall(s));
+    t += 0.02;
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+/* ============================================================
+   MAP CANVAS
+   ============================================================ */
+function initMapCanvas(){
+  const canvas = document.getElementById('map-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = canvas.offsetWidth;
+  const h = canvas.height = 500;
+  
+  const zones = [
+    {id:'fruits', label:'🍎 Mevalar', x:0.15, y:0.2, w:0.22, h:0.28, color:'#d4a843'},
+    {id:'veggies', label:'🥦 Sabzavot', x:0.4, y:0.15, w:0.22, h:0.32, color:'#2d7a4f'},
+    {id:'bread', label:'🫓 Non', x:0.65, y:0.18, w:0.2, h:0.25, color:'#c4873a'},
+    {id:'meat', label:'🥩 Go\'sht', x:0.15, y:0.58, w:0.2, h:0.25, color:'#8b2635'},
+    {id:'dairy', label:'🍯 Sut', x:0.4, y:0.55, w:0.22, h:0.28, color:'#c8860a'},
+    {id:'crafts', label:'🧵 Hunar', x:0.65, y:0.55, w:0.2, h:0.28, color:'#5b8db8'},
+    {id:'entry1', label:'Kirish 1', x:0.43, y:0.88, w:0.14, h:0.08, color:'#5b8db8', isEntry:true},
+    {id:'entry2', label:'Kirish 2', x:0.43, y:0.02, w:0.14, h:0.08, color:'#5b8db8', isEntry:true},
+    {id:'rest', label:'☕ Choyxona', x:0.38, y:0.4, w:0.24, h:0.12, color:'#2d7a4f', isRest:true},
+  ];
+  
+  let hoveredZone = null;
+  let t = 0;
+  
+  canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) / canvas.clientWidth;
+    const my = (e.clientY - rect.top) / canvas.clientHeight;
+    hoveredZone = null;
+    zones.forEach(z => {
+      if(mx >= z.x && mx <= z.x+z.w && my >= z.y && my <= z.y+z.h){
+        hoveredZone = z.id;
+      }
+    });
+    canvas.style.cursor = hoveredZone ? 'pointer' : 'default';
+  });
+  
+  function drawMap(){
+    // Background
+    ctx.fillStyle = '#0d1520';
+    ctx.fillRect(0,0,w,h);
+    
+    // Grid
+    ctx.strokeStyle = 'rgba(212,168,67,0.06)';
+    ctx.lineWidth = 1;
+    for(let x=0;x<w;x+=40){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke(); }
+    for(let y=0;y<h;y+=40){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke(); }
+    
+    // Outer boundary
+    ctx.beginPath();
+    ctx.roundRect(w*0.04, h*0.04, w*0.92, h*0.92, 12);
+    ctx.strokeStyle = 'rgba(212,168,67,0.3)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    // Pathways
+    ctx.strokeStyle = 'rgba(212,168,67,0.12)';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    // Main paths
+    [[0.5,0,0.5,1],[0,0.5,1,0.5],[0.35,0,0.35,1],[0.65,0,0.65,1]].forEach(([x1,y1,x2,y2])=>{
+      ctx.beginPath();
+      ctx.moveTo(x1*w,y1*h);
+      ctx.lineTo(x2*w,y2*h);
+      ctx.stroke();
+    });
+    
+    zones.forEach(z => {
+      const zx = z.x*w, zy = z.y*h, zw = z.w*w, zh = z.h*h;
+      const isHov = hoveredZone === z.id;
+      const glow = isHov ? 0.5 : (0.1 + 0.05*Math.sin(t+z.x*5));
+      
+      // Zone background
+      ctx.save();
+      const grad = ctx.createLinearGradient(zx,zy,zx+zw,zy+zh);
+      grad.addColorStop(0, z.color+'33');
+      grad.addColorStop(1, z.color+'11');
+      ctx.fillStyle = grad;
+      ctx.globalAlpha = isHov ? 0.9 : 0.7;
+      ctx.beginPath();
+      ctx.roundRect(zx,zy,zw,zh,8);
+      ctx.fill();
+      
+      // Border
+      ctx.strokeStyle = z.color + (isHov ? 'ee' : '66');
+      ctx.lineWidth = isHov ? 2 : 1.5;
+      ctx.stroke();
+      
+      // Glow
+      if(isHov){
+        ctx.shadowColor = z.color;
+        ctx.shadowBlur = 20;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+      
+      // Pulsing dot in center
+      const cx = zx+zw/2, cy = zy+zh/2;
+      const pulseR = 6 + Math.sin(t*2+z.x*10)*3;
+      ctx.globalAlpha = glow + 0.3;
+      ctx.beginPath();
+      ctx.arc(cx, cy-15, pulseR, 0, Math.PI*2);
+      ctx.fillStyle = z.color;
+      ctx.fill();
+      
+      // Label
+      ctx.globalAlpha = 1;
+      ctx.font = `bold ${Math.min(12, Math.floor(zw/8))}px 'DM Sans',sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fff';
+      ctx.shadowColor = 'transparent';
+      ctx.fillText(z.label, cx, cy+8);
+      ctx.restore();
+    });
+    
+    // North indicator
+    ctx.save();
+    ctx.font = 'bold 14px serif';
+    ctx.fillStyle = 'rgba(212,168,67,0.8)';
+    ctx.textAlign = 'center';
+    ctx.fillText('N ↑', w*0.95, h*0.06);
+    ctx.restore();
+    
+    t += 0.025;
+    requestAnimationFrame(drawMap);
+  }
+  drawMap();
+}
+
+/* ============================================================
+   VIDEO CANVAS — Animated market scene
+   ============================================================ */
+function initVideoCanvas(){
+  const canvas = document.getElementById('video-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = 500;
+  let isPlaying = false;
+  let t = 0;
+  let people = [];
+  
+  for(let i=0;i<20;i++){
+    people.push({
+      x: Math.random()*canvas.width,
+      y: canvas.height*0.5 + Math.random()*canvas.height*0.4,
+      speed: (Math.random()-0.5)*1.5,
+      size: 15+Math.random()*15,
+      emoji: ['🧑','👩','👴','👩‍🦳','🧑‍🌾','👨'][Math.floor(Math.random()*6)],
+      phase: Math.random()*Math.PI*2,
+    });
+  }
+  
+  function drawVideoScene(){
+    const w = canvas.width, h = canvas.height;
+    
+    if(!isPlaying){
+      // Static poster
+      const grad = ctx.createLinearGradient(0,0,w,h);
+      grad.addColorStop(0, '#1a2a1a');
+      grad.addColorStop(0.5, '#0d1a2a');
+      grad.addColorStop(1, '#1a1a0a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0,0,w,h);
+      
+      ctx.font = `bold ${Math.min(48,w/10)}px 'Cinzel Decorative',serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(212,168,67,0.3)';
+      ctx.fillText('ZOMIN DEHQON BOZORI', w/2, h/2);
+      ctx.font = `${Math.min(18,w/30)}px 'DM Sans',sans-serif`;
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.fillText('Virtual Tur 2024 — Ijro etish uchun bosing', w/2, h/2+50);
+    } else {
+      // Animated scene
+      // Sky
+      const skyG = ctx.createLinearGradient(0,0,0,h*0.5);
+      skyG.addColorStop(0, '#1a3050');
+      skyG.addColorStop(1, '#2a4a6a');
+      ctx.fillStyle = skyG;
+      ctx.fillRect(0,0,w,h*0.5);
+      
+      // Mountains
+      ctx.beginPath();
+      ctx.moveTo(0,h*0.5);
+      for(let x=0;x<=w;x+=10){
+        const y = h*0.35 + Math.sin(x*0.015+1)*h*0.08 + Math.sin(x*0.008+2)*h*0.06;
+        x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      }
+      ctx.lineTo(w,h*0.5);ctx.closePath();
+      ctx.fillStyle = '#1a3a55';ctx.fill();
+      
+      // Ground
+      const groundG = ctx.createLinearGradient(0,h*0.5,0,h);
+      groundG.addColorStop(0,'#2a4a1a');
+      groundG.addColorStop(1,'#1a3010');
+      ctx.fillStyle=groundG;
+      ctx.fillRect(0,h*0.5,w,h*0.5);
+      
+      // Market stalls
+      for(let i=0;i<5;i++){
+        const sx = w*0.06 + i*(w*0.19);
+        const sy = h*0.38;
+        const sw = w*0.14;
+        const sh = h*0.25;
+        const colors=['#d4a843','#2d7a4f','#c4873a','#8b2635','#c8860a'];
+        const emojis=['🍎','🥦','🫓','🥩','🍯'];
+        ctx.fillStyle = colors[i]+'aa';
+        ctx.beginPath();ctx.roundRect(sx,sy,sw,sh,6);ctx.fill();
+        ctx.strokeStyle=colors[i]+'dd';ctx.lineWidth=1.5;ctx.stroke();
+        ctx.font = `${sw*0.3}px serif`;
+        ctx.textAlign='center';
+        ctx.fillText(emojis[i], sx+sw/2, sy+sh*0.55);
+      }
+      
+      // Moving people
+      people.forEach(p => {
+        p.x += p.speed;
+        if(p.x < -30) p.x = w+30;
+        if(p.x > w+30) p.x = -30;
+        const bobY = p.y + Math.sin(t*3+p.phase)*2;
+        ctx.font = `${p.size}px serif`;
+        ctx.textAlign='center';
+        ctx.fillText(p.emoji, p.x, bobY);
+      });
+      
+      // Animated title overlay
+      ctx.save();
+      ctx.globalAlpha = 0.4;
+      ctx.font = `bold ${w/18}px 'Cinzel Decorative',serif`;
+      ctx.textAlign='center';
+      ctx.fillStyle='#d4a843';
+      ctx.fillText('ZOMIN BOZORI', w/2, h*0.12);
+      ctx.restore();
+    }
+    
+    t+=0.04;
+    requestAnimationFrame(drawVideoScene);
+  }
+  drawVideoScene();
+  
+  window.toggleVideo = function(){
+    isPlaying = !isPlaying;
+    const overlay = document.getElementById('video-overlay');
+    const btn = document.getElementById('play-btn');
+    if(isPlaying){
+      overlay.style.opacity = '0';
+      btn.textContent = '⏸';
+    } else {
+      overlay.style.opacity = '1';
+      btn.textContent = '▶';
+    }
+  };
+}
+
+/* ============================================================
+   STATS CANVAS — Animated aurora
+   ============================================================ */
+function initStatsCanvas(){
+  const canvas = document.getElementById('stats-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  function resize(){ canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  let t = 0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(let i=0;i<4;i++){
+      const grad = ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+      const hue = 35+i*20;
+      grad.addColorStop(0,'transparent');
+      grad.addColorStop(0.4,`hsla(${hue},70%,50%,0.05)`);
+      grad.addColorStop(0.6,`hsla(${hue+30},70%,60%,0.08)`);
+      grad.addColorStop(1,'transparent');
+      ctx.beginPath();
+      const yBase = canvas.height*(0.2+i*0.25) + Math.sin(t+i*1.5)*canvas.height*0.1;
+      ctx.moveTo(0,yBase);
+      for(let x=0;x<=canvas.width;x+=8){
+        const y = yBase + Math.sin(x*0.01+t+i)*40 + Math.sin(x*0.005+t*0.6)*30;
+        ctx.lineTo(x,y);
+      }
+      ctx.lineTo(canvas.width,canvas.height);
+      ctx.lineTo(0,canvas.height);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+    t+=0.01;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ============================================================
+   SCROLL ANIMATIONS
+   ============================================================ */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+      if(entry.target.classList.contains('stat-card') || entry.target.closest('#hero')){
+        const numEl = entry.target.querySelector('[data-target]') || entry.target.querySelector('.stat-number[data-target]');
+        if(numEl) animateCounter(numEl);
+      }
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el => observer.observe(el));
+document.querySelectorAll('.stat-card').forEach(el => observer.observe(el));
+
+function animateCounter(el){
+  const target = parseInt(el.dataset.target);
+  const duration = 2000;
+  const start = Date.now();
+  const update = () => {
+    const elapsed = Date.now() - start;
+    const progress = Math.min(elapsed/duration, 1);
+    const ease = 1 - Math.pow(1-progress, 3);
+    el.textContent = Math.floor(ease * target).toLocaleString();
+    if(progress < 1) requestAnimationFrame(update);
+    else el.textContent = target.toLocaleString();
+  };
+  update();
+}
+
+// Hero stat counters
+const heroObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      entry.target.querySelectorAll('[data-target]').forEach(el => animateCounter(el));
+    }
+  });
+}, {threshold: 0.5});
+const heroEl = document.getElementById('hero');
+if(heroEl) heroObserver.observe(heroEl);
+
+/* ============================================================
+   NAVBAR SCROLL
+   ============================================================ */
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('scrolled', window.scrollY > 80);
+});
+
+/* ============================================================
+   PARALLAX
+   ============================================================ */
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY;
+  document.querySelectorAll('.orb').forEach((orb, i) => {
+    const speed = [0.3,0.2,0.15][i] || 0.2;
+    orb.style.transform = `translateY(${sy*speed}px)`;
+  });
+});
+
+/* ============================================================
+   PRODUCT FILTER
+   ============================================================ */
+window.filterProducts = function(btn){
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filter = btn.dataset.filter;
+  document.querySelectorAll('.product-card').forEach(card => {
+    const show = filter === 'all' || card.dataset.cat === filter;
+    card.style.transition = 'opacity 0.4s, transform 0.4s';
+    if(show){
+      card.style.opacity = '1';
+      card.style.transform = '';
+      card.style.display = '';
+    } else {
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.9)';
+      setTimeout(() => { if(card.style.opacity==='0') card.style.display='none'; }, 400);
+    }
+  });
+};
+
+/* ============================================================
+   PRICE TABS
+   ============================================================ */
+window.showPriceTab = function(btn, id){
+  document.querySelectorAll('.price-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['fruits','veggies','meat','dairy','spices'].forEach(t=>{
+    const el = document.getElementById('price-table-'+t);
+    if(el) el.style.display = t===id ? '' : 'none';
+  });
+};
+
+/* ============================================================
+   REVIEW SLIDER
+   ============================================================ */
+let currentSlide = 0;
+const totalSlides = 4;
+window.slideReviews = function(dir){
+  currentSlide = (currentSlide + dir + totalSlides) % totalSlides;
+  const track = document.getElementById('reviews-track');
+  const cardWidth = track.querySelector('.review-card').offsetWidth + 24;
+  // Responsive: show 3 on desktop, 2 on tablet, 1 on mobile
+  const visible = window.innerWidth > 1024 ? 3 : window.innerWidth > 768 ? 2 : 1;
+  track.style.transform = `translateX(${-currentSlide * cardWidth}px)`;
+  document.querySelectorAll('.slider-dot').forEach((d,i) => d.classList.toggle('active', i===currentSlide));
+};
+// Auto slide
+setInterval(() => slideReviews(1), 5000);
+
+/* ============================================================
+   THEME TOGGLE
+   ============================================================ */
+let darkMode = true;
+window.toggleTheme = function(){
+  darkMode = !darkMode;
+  isDark = darkMode;
+  document.documentElement.setAttribute('data-theme', darkMode ? 'night' : 'day');
+  document.querySelector('.theme-toggle').textContent = darkMode ? '🌙' : '☀️';
+  showToast(darkMode ? '🌙 Tungi rejim yoqildi' : '☀️ Kunduzgi rejim yoqildi');
+};
+
+/* ============================================================
+   SOUND TOGGLE
+   ============================================================ */
+let soundOn = false;
+let audioCtx = null;
+window.toggleSound = function(){
+  soundOn = !soundOn;
+  document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  if(soundOn){
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    playMarketSound();
+    showToast('🔊 Ovoz yoqildi — Bozor shovqini');
+  } else {
+    if(audioCtx) audioCtx.suspend();
+    showToast('🔇 Ovoz o\'chirildi');
+  }
+};
+
+function playMarketSound(){
+  if(!audioCtx || !soundOn) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.frequency.setValueAtTime(200+Math.random()*300, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime+1.5);
+  gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+1.5);
+  osc.start();
+  osc.stop(audioCtx.currentTime+1.5);
+  if(soundOn) setTimeout(playMarketSound, Math.random()*2000+500);
+}
+
+/* ============================================================
+   AI ASSISTANT
+   ============================================================ */
+const aiResponses = {
+  'narx': 'Bugungi narxlar: Olma — 4500 so\'m/kg, Sabzi — 2500 so\'m/kg, Tandir non — 5000 so\'m/dona, Qo\'y go\'shti — 90,000 so\'m/kg. Batafsil narxlar "Narxlar" bo\'limida.',
+  'vaqt': 'Bozor vaqti: Dushanba–Shanba 06:00–18:00, Yakshanba 07:00–15:00. Ertalab 7-9 oralig\'ida eng yangi mahsulotlar keladi!',
+  'manzil': 'Biz Jizzax viloyati, Zomin tumani, Markaziy bozor ko\'chasi 1-uyda joylashganmiz. Jizzaxdan 45 daqiqa, Toshkentdan taxminan 3 soat.',
+  'sotuvchi': 'Bozorda 250 dan ortiq faol sotuvchi bor. Sotuvchi bo\'lish uchun bozor ma\'muriyatiga +998 72 123 45 67 raqamiga murojaat qiling.',
+  'olma': 'Zomin olmasi bozordagi eng mashhur mahsulot! Narxi 4,500 so\'m/kg. Hamid aka — 25 yillik tajribali olmachilardan biri.',
+  'asal': 'Zomin tog\'ining asl asali 80,000 so\'m/kg. Zulfiya xonimning fermasidan — 1200m balandlikdagi gullardan.',
+  'default': 'Tushundim! Siz bilan yordam beraman 😊 Narxlar, ish vaqti, manzil yoki mahsulotlar haqida so\'rasangiz, javob berishga tayyorman!'
+};
+
+window.toggleAI = function(){
+  const chat = document.getElementById('ai-chat');
+  chat.classList.toggle('open');
+};
+window.closeAI = function(){
+  document.getElementById('ai-chat').classList.remove('open');
+};
+window.sendAIMessage = function(){
+  const input = document.getElementById('ai-input');
+  const msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+  const body = document.getElementById('ai-chat-body');
+  
+  // User message
+  const userDiv = document.createElement('div');
+  userDiv.className = 'ai-msg user';
+  userDiv.textContent = msg;
+  body.appendChild(userDiv);
+  
+  // Typing indicator
+  const typing = document.createElement('div');
+  typing.className = 'ai-typing';
+  typing.innerHTML = '<span></span><span></span><span></span>';
+  body.appendChild(typing);
+  body.scrollTop = body.scrollHeight;
+  
+  setTimeout(() => {
+    typing.remove();
+    const botDiv = document.createElement('div');
+    botDiv.className = 'ai-msg bot';
+    const lowerMsg = msg.toLowerCase();
+    let response = aiResponses.default;
+    for(const [key, val] of Object.entries(aiResponses)){
+      if(lowerMsg.includes(key)){ response = val; break; }
+    }
+    botDiv.textContent = response;
+    body.appendChild(botDiv);
+    body.scrollTop = body.scrollHeight;
+  }, 1200);
+};
+window.handleAIKey = function(e){
+  if(e.key === 'Enter') sendAIMessage();
+};
+
+/* ============================================================
+   CART / ADD BUTTON
+   ============================================================ */
+window.addToCart = function(btn){
+  btn.textContent = '✓';
+  btn.style.background = 'linear-gradient(135deg,#2d7a4f,#3da066)';
+  setTimeout(() => {
+    btn.textContent = '+';
+    btn.style.background = '';
+  }, 1500);
+  showToast('🛒 Savatga qo\'shildi!');
+};
+
+/* ============================================================
+   FORM SUBMIT
+   ============================================================ */
+window.submitForm = function(){
+  showToast('📨 Xabaringiz yuborildi! Tez orada javob beramiz.');
+};
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function showToast(msg){
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+/* ============================================================
+   3D TILT on stall cards — desktop only
+   ============================================================ */
+if(!isTouchDevice){
+  document.querySelectorAll('.stall-card,.product-card,.stat-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `perspective(600px) rotateX(${-y*8}deg) rotateY(${x*8}deg) translateY(-8px)`;
+      const glow = card.querySelector('.stall-card-glow');
+      if(glow){
+        glow.style.left = (x+0.5)*100+'%';
+        glow.style.top = (y+0.5)*100+'%';
+      }
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+}
+
+/* ============================================================
+   START ALL ANIMATIONS
+   ============================================================ */
+function startAnimations(){
+  animateParticles();
+  initHeroCanvas();
+  initStallsCanvas();
+  initMapCanvas();
+  initVideoCanvas();
+  initStatsCanvas();
+}
+</script>
+</body>
+</html>
